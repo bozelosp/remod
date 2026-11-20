@@ -6,7 +6,7 @@ import random
 import re
 from bisect import bisect
 from itertools import accumulate
-from math import ceil, cos, hypot, isclose, pi, sin
+from math import ceil, cos, fsum, hypot, isclose, pi, sin
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
@@ -14,8 +14,8 @@ import numpy as np
 
 from core_utils import distance
 from file_io import read_lines
-from swc_parser import format_swc_samples, validate_samples
-from remod.model import MAX_NODES
+from swc_parser import SegmentTree, format_swc_samples, validate_samples
+from remod.model import MAX_NODES, proximal_cable_radius
 
 Sample = List[Any]
 SegmentMap = Dict[int, List[Sample]]
@@ -122,13 +122,13 @@ def create_points(
     branch_option: int,
     rng: random.Random | None = None,
     *,
-    plane_axis: int | None = None,
+    plane_normal: Sequence[float] | None = None,
 ) -> List[List[float]]:
     """Create one or two representable points on a local direction cone.
 
     A supplied soma origin enforces the paper's soma-outward constraint. If no
     soma exists, local forward direction is used without inventing a biological
-    origin. For planar reconstructions, ``plane_axis`` keeps generated points
+    origin. For planar reconstructions, ``plane_normal`` keeps generated points
     in the recorded plane.
     """
 
@@ -153,11 +153,9 @@ def create_points(
     finite_values = [*start, *end] + ([] if origin is None else [*origin])
     if not np.isfinite(finite_values).all():
         raise ValueError("growth points and optional soma origin must be finite")
-    if plane_axis not in {None, 0, 1, 2}:
-        raise ValueError("plane axis must be 0, 1, 2, or none")
     axis = _unit(end - start, "parent segment")
     deflection = np.deg2rad(float(angle))
-    if plane_axis is None:
+    if plane_normal is None:
         reference = np.asarray(
             min(np.eye(3), key=lambda candidate: abs(float(np.dot(candidate, axis)))),
             dtype=float,
@@ -165,7 +163,7 @@ def create_points(
         perpendicular = _unit(np.cross(axis, reference), "perpendicular axis")
         tilted = cos(deflection) * axis + sin(deflection) * perpendicular
     else:
-        normal = np.eye(3, dtype=float)[plane_axis]
+        normal = _unit(np.asarray(plane_normal, dtype=float), "plane normal")
         in_plane = axis - float(np.dot(axis, normal)) * normal
         axis = _unit(in_plane, "in-plane parent segment")
         perpendicular = _unit(np.cross(normal, axis), "in-plane perpendicular")
@@ -173,7 +171,7 @@ def create_points(
     current_radius = None if origin is None else _radial_distance(end, origin)
 
     for _attempt in range(MAX_DIRECTION_ATTEMPTS):
-        if plane_axis is None:
+        if plane_normal is None:
             azimuth = generator.random() * 2.0 * pi
             directions = [_rotate(tilted, axis, azimuth)]
             if branch_option == 2:
@@ -204,6 +202,8 @@ def create_points(
             )
             for candidate in candidates
         ]
+        if branch_option == 2 and np.array_equal(candidates[0], candidates[1]):
+            continue
         if all(
             actual > 0.0
             and isclose(
@@ -279,7 +279,7 @@ def _direction_parent(segment: Sequence[Sample], lookup: Dict[int, Sample]) -> S
 
 def _segment_length(segment: Sequence[Sample], parent: Sample) -> float:
     points = [parent, *segment]
-    value = sum(
+    value = fsum(
         distance(a[2], b[2], a[3], b[3], a[4], b[4])
         for a, b in zip(points, points[1:])
     )
@@ -321,7 +321,7 @@ def _grow_path(
     next_id: int,
     rng: random.Random,
     soma_origin: np.ndarray | None,
-    plane_axis: int | None = None,
+    plane_normal: Sequence[float] | None = None,
 ) -> Tuple[List[Sample], int]:
     _validate_growth_target(target_length)
     rows: List[Sample] = []
@@ -342,7 +342,7 @@ def _grow_path(
             soma_origin,
             1,
             rng,
-            plane_axis=plane_axis,
+            plane_normal=plane_normal,
         )[0]
         actual_step = distance(
             current[2], point[0], current[3], point[1], current[4], point[2]
@@ -414,10 +414,8 @@ def _truncate_segment(
         position = start + fraction * (end - start)
         cut = old_tip[:]
         cut[2:5] = position.tolist()
-        # Each edge is a cylinder whose radius is stored on its distal sample.
-        # A cut through that edge retains the same compartment radius; in
-        # particular, a primary dendrite must not interpolate from soma radius.
-        cut[5] = float(sample[5])
+        r0 = proximal_cable_radius(previous[1], sample[1], previous[5], sample[5])
+        cut[5] = (1.0 - fraction) * r0 + fraction * sample[5]
         cut[6] = int(parent[0]) if not kept else int(kept[-1][0])
         kept.append(cut)
         return kept
@@ -452,7 +450,7 @@ def shrink(
             dendrite_samples[root], parent, target_length
         )
         actual_length = _segment_length(dendrite_samples[root], parent)
-        if actual_length <= 0.0 or not isclose(
+        if not 0.0 < actual_length < original_length or not isclose(
             actual_length,
             target_length,
             rel_tol=GEOMETRY_REL_TOLERANCE,
@@ -473,13 +471,22 @@ def remove(
 ) -> None:
     """Remove selected segments and their complete distal subtrees."""
 
-    remove_roots = set(target_dendrites)
-    for root in list(remove_roots):
-        if root not in dendrite_samples:
-            raise ValueError(f"unknown arbor segment {root}")
-        remove_roots.update(descendants.get(root, []))
-    for root in remove_roots:
-        dendrite_samples.pop(root, None)
+    selected = set(target_dendrites)
+    unknown = selected.difference(dendrite_samples)
+    if unknown:
+        raise ValueError(f"unknown arbor segment(s): {sorted(unknown)}")
+    if isinstance(descendants, SegmentTree):
+        # Descendant intervals of nested targets overlap. Visit their union once.
+        stop = 0
+        for index, root in enumerate(descendants.order):
+            if root in selected:
+                stop = max(stop, descendants.stops[root])
+            if index < stop:
+                dendrite_samples.pop(root)
+    else:
+        remove_roots = selected.union(*(descendants.get(root, []) for root in selected))
+        for root in remove_roots:
+            dendrite_samples.pop(root, None)
 
 
 def _reconnect_after_extension(
@@ -513,7 +520,7 @@ def extend(
     rng: random.Random | None = None,
     *,
     growth_origin: Iterable[float] | None = None,
-    plane_axis: int | None = None,
+    plane_normal: Sequence[float] | None = None,
 ) -> None:
     """Extend selected segments by an exact requested path length."""
 
@@ -539,7 +546,7 @@ def extend(
             next_id,
             generator,
             soma_origin,
-            plane_axis,
+            plane_normal,
         )
         dendrite_samples[root].extend(rows)
         _reconnect_after_extension(
@@ -558,7 +565,7 @@ def branch(
     rng: random.Random | None = None,
     *,
     growth_origin: Iterable[float] | None = None,
-    plane_axis: int | None = None,
+    plane_normal: Sequence[float] | None = None,
 ) -> None:
     """Add exactly two daughter segments to each selected segment tip."""
 
@@ -587,7 +594,7 @@ def branch(
             soma_origin,
             2,
             generator,
-            plane_axis=plane_axis,
+            plane_normal=plane_normal,
         )
         new_roots = []
         for point in first_points:
@@ -609,7 +616,7 @@ def branch(
                     next_id,
                     generator,
                     soma_origin,
-                    plane_axis,
+                    plane_normal,
                 )
                 daughter.extend(extra)
             new_root = int(first[0])
@@ -645,6 +652,8 @@ def radius_change(
                 raise ValueError("radius change exceeds finite numeric range")
             if updated <= 0:
                 raise ValueError("radius change would produce a non-positive radius")
+            if value != 0.0 and updated == radius:
+                raise ValueError("requested radius change is below coordinate precision")
             sample[5] = updated
 
 
@@ -675,13 +684,17 @@ def scale(
     if unknown:
         raise ValueError(f"unknown arbor segment(s): {unknown}")
 
-    counts = {root: 0 for root in selected}
-    for children in descendants.values():
-        for child in children:
-            if child in counts:
-                counts[child] += 1
+    if isinstance(descendants, SegmentTree):
+        order = (root for root in descendants.order if root in selected)
+    else:
+        counts = {root: 0 for root in selected}
+        for children in descendants.values():
+            for child in children:
+                if child in counts:
+                    counts[child] += 1
+        order = sorted(selected, key=lambda item: (counts[item], item))
     lookup = _sample_lookup(soma_samples, dendrite_samples)
-    for root in sorted(selected, key=lambda item: (counts[item], item)):
+    for root in order:
         segment = dendrite_samples[root]
         pivot = np.asarray(lookup[int(segment[0][6])][2:5], dtype=float)
         original_length = _segment_length(segment, lookup[int(segment[0][6])])
@@ -734,7 +747,7 @@ def execute_action(
     radius_unit: str = "percent",
     seed: int | None = None,
     growth_origin: Iterable[float] | None = None,
-    plane_axis: int | None = None,
+    plane_normal: Sequence[float] | None = None,
 ) -> List[str]:
     """Apply one remodeling action and an optional radius change."""
 
@@ -793,7 +806,7 @@ def execute_action(
             descendants,
             generator,
             growth_origin=growth_origin,
-            plane_axis=plane_axis,
+            plane_normal=plane_normal,
         )
     elif action == "branch":
         branch(
@@ -805,7 +818,7 @@ def execute_action(
             soma_samples,
             generator,
             growth_origin=growth_origin,
-            plane_axis=plane_axis,
+            plane_normal=plane_normal,
         )
     elif action == "scale":
         scale(targets, soma_samples, dendrite_samples, amount, descendants)

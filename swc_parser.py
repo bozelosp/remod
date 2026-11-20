@@ -8,23 +8,23 @@ unavailable while root-independent topology and geometry remain usable.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from io import StringIO
-from math import isfinite, pi
+from math import fsum, isfinite
 from numbers import Integral, Real
 from pathlib import Path
-from typing import Dict, Iterable, List, Sequence, Set, Tuple
+from typing import Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 
 from core_utils import distance
 from file_io import read_lines
+from remod.metrics import _extend_sum, _frustum_geometry
 from remod.model import (
     MAX_SWC_BYTES, MAX_NODES, MAX_LINE_CHARS, MAX_COMMENT_BYTES,
-    _finite_token, _integral_token, _plain_text,
+    _finite_token, _integral_token, _plain_text, proximal_cable_radius,
 )
-
-MAX_TOPOLOGY_LINKS = 1_000_000
 
 Sample = List[float]
 SampleMap = Dict[int, Sample]
@@ -52,9 +52,9 @@ class ParsedMorphology:
     unspecified: List[int]
     glia: List[int]
     unknown: List[int]
-    descendants: Dict[int, List[int]]
+    descendants: SegmentTree
     segments: Dict[int, List[Sample]]
-    root_paths: Dict[int, List[int]]
+    path_lengths: Dict[int, float]
     arbor_terminal: List[int]
     all_terminal: List[int]
     basal_terminal: List[int]
@@ -68,8 +68,73 @@ class ParsedMorphology:
     parents: Dict[int, int]
     spatial_dimension: int
     constant_axes: List[str]
+    plane_normal: tuple[float, float, float] | None
     warnings: List[dict[str, object]]
     capabilities: Dict[str, dict[str, object]]
+
+    @property
+    def root_paths(self) -> Mapping[int, List[int]]:
+        return SegmentPaths(self.descendants.parents)
+
+
+class SegmentPaths(Mapping[int, List[int]]):
+    """Materialize just the requested segment-to-root path."""
+
+    def __init__(self, parents: dict[int, int | None], roots: Iterable[int] | None = None):
+        self.parents = parents
+        self.roots = parents.keys() if roots is None else dict.fromkeys(roots).keys()
+
+    def __len__(self) -> int:
+        return len(self.roots)
+
+    def __iter__(self) -> Iterator[int]:
+        return iter(self.roots)
+
+    def __getitem__(self, root: int) -> List[int]:
+        if root not in self.roots:
+            raise KeyError(root)
+        path = [root]
+        parent = self.parents[root]
+        while parent is not None:
+            path.append(parent)
+            parent = self.parents[parent]
+        return path
+
+
+class SegmentTree(Mapping[int, List[int]]):
+    """Index each segment subtree as one interval in depth-first order."""
+
+    def __init__(self, parents: dict[int, int | None]):
+        self.parents = parents
+        children: dict[int | None, list[int]] = {}
+        for root, parent in parents.items():
+            children.setdefault(parent, []).append(root)
+        self.order: list[int] = []
+        self.starts: dict[int, int] = {}
+        self.stops: dict[int, int] = {}
+        stack = list(reversed(children.get(None, [])))
+        while stack:
+            root = stack.pop()
+            self.starts[root] = len(self.order)
+            self.order.append(root)
+            stack.extend(reversed(children.get(root, [])))
+        if len(self.order) != len(parents):
+            raise ValueError("invalid segment parent topology")
+        for root in reversed(self.order):
+            branches = children.get(root)
+            self.stops[root] = self.stops[branches[-1]] if branches else self.starts[root] + 1
+
+    def __len__(self) -> int:
+        return len(self.order)
+
+    def __iter__(self) -> Iterator[int]:
+        return iter(self.order)
+
+    def __getitem__(self, root: int) -> List[int]:
+        return sorted(self.order[self.starts[root] + 1:self.stops[root]])
+
+    def descendant_count(self, root: int) -> int:
+        return self.stops[root] - self.starts[root] - 1
 
 
 def read_swc_lines(file_path: str | Path) -> List[str]:
@@ -354,86 +419,33 @@ def paths_to_root(
     samples: SampleMap,
     sample_id_map: Dict[int, List[int]],
     anchor_samples: Iterable[Sample],
-) -> Dict[int, List[int]]:
-    """Return segment paths ordered from each segment toward the graph root."""
-
-    roots = set(segment_roots)
-    sample_to_segment = {
-        sample_id: root
-        for root, sample_ids in sample_id_map.items()
-        for sample_id in sample_ids
-    }
-    anchor_ids = {int(sample[0]) for sample in anchor_samples}
-    paths: Dict[int, List[int]] = {}
-    links = 0
-    for root in sorted(roots):
-        path = [root]
-        links += 1
-        seen = {root}
-        parent_id = int(samples[root][6])
-        while parent_id not in anchor_ids and parent_id != -1:
-            parent_segment = sample_to_segment.get(parent_id)
-            if parent_segment is None:
-                raise ValueError(
-                    f"sample {root} cannot be connected to a segment "
-                    f"through parent {parent_id}"
-                )
-            if parent_segment in seen:
-                raise ValueError(
-                    f"cycle detected while tracing segment {root} to the root"
-                )
-            path.append(parent_segment)
-            links += 1
-            if links > MAX_TOPOLOGY_LINKS:
-                raise ValueError(f"Studio topology exceeds {MAX_TOPOLOGY_LINKS} ancestor links")
-            seen.add(parent_segment)
-            parent_id = int(samples[parent_segment][6])
-        paths[root] = path
-    return paths
+) -> Mapping[int, List[int]]:
+    """Return the requested segment paths in distal-to-proximal order."""
+    tree = SegmentTree(_segment_parents(sample_id_map, samples, sample_id_map, anchor_samples))
+    return SegmentPaths(tree.parents, sorted(set(segment_roots)))
 
 
-def terminal_dendrites(
-    dendrite_roots: Iterable[int],
-    root_paths: Dict[int, List[int]],
-    basal: Iterable[int],
-    apical: Iterable[int],
-) -> Tuple[List[int], List[int], List[int]]:
-    """Return terminal dendritic segments grouped by region."""
-
-    roots = list(dendrite_roots)
-    nonterminal = {segment for path in root_paths.values() for segment in path[1:]}
-    terminals = [root for root in roots if root not in nonterminal]
-    basal_set, apical_set = set(basal), set(apical)
-    dendritic = [root for root in terminals if root in basal_set or root in apical_set]
-    return (
-        dendritic,
-        [root for root in dendritic if root in basal_set],
-        [root for root in dendritic if root in apical_set],
-    )
+def _segment_parents(roots, samples, sample_id_map, anchor_samples):
+    membership = {sample: root for root, ids in sample_id_map.items() for sample in ids}
+    anchors = {row[0] for row in anchor_samples}
+    parents = {}
+    for root in roots:
+        parent = samples[root][6]
+        if parent == -1 or parent in anchors:
+            parents[root] = None
+        elif parent in membership:
+            parents[root] = membership[parent]
+        else:
+            raise ValueError(f"sample {root} has no segment for parent {parent}")
+    return parents
 
 
-def terminal_segments(
-    segment_roots: Iterable[int], root_paths: Dict[int, List[int]]
-) -> List[int]:
-    """Return all terminal arbor segments, independent of compartment type."""
-
-    roots = list(segment_roots)
-    nonterminal = {segment for path in root_paths.values() for segment in path[1:]}
-    return [root for root in roots if root not in nonterminal]
-
-
-def build_descendant_map(
-    dendrite_roots: Iterable[int],
-    root_paths: Dict[int, List[int]],
-) -> Dict[int, List[int]]:
-    """Return all downstream segments for each segment root."""
-
-    roots = list(dendrite_roots)
-    descendants: Dict[int, Set[int]] = {root: set() for root in roots}
-    for descendant, path in root_paths.items():
-        for ancestor in path[1:]:
-            descendants[ancestor].add(descendant)
-    return {root: sorted(descendants[root]) for root in roots}
+def terminal_segments(segment_roots, root_paths) -> List[int]:
+    if isinstance(root_paths, SegmentPaths) and len(root_paths) == len(root_paths.parents):
+        nonterminal = set(root_paths.parents.values())
+    else:
+        nonterminal = {ancestor for path in root_paths.values() for ancestor in path[1:]}
+    return [root for root in segment_roots if root not in nonterminal]
 
 
 def _dendrite_geometry(
@@ -450,25 +462,20 @@ def _dendrite_geometry(
     for root in dendrite_roots:
         segment = coords_map[root]
         points = [samples[parents[int(segment[0][0])]], *segment]
-        length = area = volume = 0.0
+        edge_lengths, edge_areas, edge_volumes = [], [], []
         for proximal, distal in zip(points, points[1:]):
-            edge_length = distance(
-                proximal[2], distal[2], proximal[3], distal[3], proximal[4], distal[4]
-            )
-            length += edge_length
-            if edge_length:
-                radius = float(distal[5])
-                edge_area = 2.0 * pi * radius * edge_length
-                edge_volume = pi * radius * radius * edge_length
-                if edge_area == 0.0 or edge_volume == 0.0:
-                    raise ValueError("positive cylindrical geometry underflows binary64")
-                area += edge_area
-                volume += edge_volume
-        if not np.isfinite([length, area, volume]).all():
-            raise ValueError(f"segment {root} geometry is not finite")
-        lengths[root] = length
-        areas[root] = area
-        volumes[root] = volume
+            length = distance(proximal[2], distal[2], proximal[3], distal[3], proximal[4], distal[4])
+            r0 = proximal_cable_radius(proximal[1], distal[1], proximal[5], distal[5])
+            area, volume = _frustum_geometry(r0, distal[5], length)
+            edge_lengths.append(length)
+            edge_areas.append(area)
+            edge_volumes.append(volume)
+        try:
+            lengths[root] = fsum(edge_lengths)
+            areas[root] = fsum(edge_areas)
+            volumes[root] = fsum(edge_volumes)
+        except OverflowError as exc:
+            raise ValueError(f"segment {root} geometry exceeds finite numeric range") from exc
     return lengths, areas, volumes
 
 
@@ -485,7 +492,7 @@ def dendrite_lengths(
         segment = coords_map[root]
         parent = samples[parents[int(segment[0][0])]]
         points = [parent, *segment]
-        result[root] = sum(
+        result[root] = fsum(
             distance(a[2], b[2], a[3], b[3], a[4], b[4])
             for a, b in zip(points, points[1:])
         )
@@ -500,25 +507,8 @@ def dendrite_areas(
     parents: Dict[int, int],
     samples: SampleMap,
 ) -> Dict[int, float]:
-    """Return lateral surface area using distal-radius cylinders."""
-
-    result: Dict[int, float] = {}
-    for root in dendrite_roots:
-        segment = coords_map[root]
-        points = [samples[parents[int(segment[0][0])]], *segment]
-        area = 0.0
-        for proximal, distal in zip(points, points[1:]):
-            length = distance(
-                proximal[2], distal[2], proximal[3], distal[3], proximal[4], distal[4]
-            )
-            if length == 0:
-                continue
-            radius = float(distal[5])
-            area += 2.0 * pi * radius * length
-        if not np.isfinite(area):
-            raise ValueError(f"segment {root} surface area is not finite")
-        result[root] = area
-    return result
+    """Return the selected segment lateral areas."""
+    return _dendrite_geometry(coords_map, dendrite_roots, parents, samples)[1]
 
 
 def dendrite_volumes(
@@ -527,25 +517,8 @@ def dendrite_volumes(
     parents: Dict[int, int],
     samples: SampleMap,
 ) -> Dict[int, float]:
-    """Return volume using distal-radius cylinders."""
-
-    result: Dict[int, float] = {}
-    for root in dendrite_roots:
-        segment = coords_map[root]
-        points = [samples[parents[int(segment[0][0])]], *segment]
-        volume = 0.0
-        for proximal, distal in zip(points, points[1:]):
-            length = distance(
-                proximal[2], distal[2], proximal[3], distal[3], proximal[4], distal[4]
-            )
-            if length == 0:
-                continue
-            radius = float(distal[5])
-            volume += pi * radius * radius * length
-        if not np.isfinite(volume):
-            raise ValueError(f"segment {root} volume is not finite")
-        result[root] = volume
-    return result
+    """Return the selected segment volumes."""
+    return _dendrite_geometry(coords_map, dendrite_roots, parents, samples)[2]
 
 
 def compute_branch_order(
@@ -626,14 +599,27 @@ def _warning(
     return result
 
 
-def _spatial_dimension(samples: SampleMap) -> Tuple[int, List[str]]:
-    coordinates = np.asarray([sample[2:5] for sample in samples.values()], dtype=float)
-    spans = np.ptp(coordinates, axis=0)
-    tolerance = max(1.0, float(np.max(spans))) * 1e-9
-    constant = [
-        name for name, span in zip(("x", "y", "z"), spans) if float(span) <= tolerance
-    ]
-    return 3 - len(constant), constant
+def _spatial_dimension(samples: SampleMap, root: Sample):
+    """Estimate intrinsic affine dimension at floating-point precision."""
+    coordinates = np.asarray([samples[key][2:5] for key in sorted(samples)], dtype=float)
+    offsets = coordinates - root[2:5]
+    axis_spans = np.max(np.abs(offsets), axis=0)
+    constant = [axis for axis, span in zip(("x", "y", "z"), axis_spans) if span == 0.0]
+    scale = float(np.max(axis_spans))
+    if scale == 0.0:
+        return 0, constant, None
+    _, singular, directions = np.linalg.svd(offsets / scale, full_matrices=False)
+    tolerance = singular[0] * max(offsets.shape) * np.finfo(float).eps
+    rank = int(np.count_nonzero(singular > tolerance))
+    if rank != 2:
+        return rank, constant, None
+    if constant:
+        normal = np.eye(3)[("x", "y", "z").index(constant[0])]
+    else:
+        normal = directions[-1]
+        if normal[np.argmax(np.abs(normal))] < 0.0:
+            normal = -normal
+    return rank, constant, tuple(map(float, normal))
 
 
 def _edge_diagnostics(
@@ -673,7 +659,7 @@ def _edge_diagnostics(
             _warning(
                 "ZERO_LENGTH_EDGES",
                 f"{len(zero_edges)} arbor edge(s) have coincident endpoints. "
-                "They contribute zero cable geometry and cannot define a growth direction.",
+                "They contribute zero length and volume and cannot define a growth direction. Different endpoint radii can contribute lateral area.",
                 affects=("geometry", "extend", "branch"),
                 sample_ids=(int(edge["child"]) for edge in zero_edges),
                 segment_ids=(
@@ -865,12 +851,11 @@ def _diagnostics(
             )
         )
     if spatial_dimension < 3:
-        axes = ", ".join(constant_axes)
+        axes = f" (constant axes: {', '.join(constant_axes)})" if constant_axes else ""
         warnings.append(
             _warning(
                 "LOW_DIMENSIONAL_RECONSTRUCTION",
-                f"The reconstruction is effectively {spatial_dimension}D "
-                f"(constant axis/axes: {axes}). Cable lengths remain valid in the "
+                f"The reconstruction is effectively {spatial_dimension}D{axes}. Cable lengths remain valid in the "
                 "recorded plane or line; 3D spatial interpretations require caution.",
                 affects=("spatial_interpretation", "surface_area", "volume", "growth"),
             )
@@ -879,7 +864,7 @@ def _diagnostics(
     neurite_radii = [
         float(sample[5]) for sample in samples.values() if int(sample[1]) != 1
     ]
-    distinct_radii = {round(value, 12) for value in neurite_radii}
+    distinct_radii = set(neurite_radii)
     if len(neurite_radii) >= 10 and len(distinct_radii) <= 2:
         warnings.append(
             _warning(
@@ -997,18 +982,30 @@ def build_morphology(
     glia = [root for root in all_roots if int(samples[root][1]) == 7]
     unknown = [root for root in all_roots if int(samples[root][1]) not in set(range(8))]
     segment_records = collect_dendrite_samples(all_roots, sample_id_map, samples)
-    root_paths = paths_to_root(all_roots, samples, sample_id_map, anchor_samples)
-    arbor_terminal = terminal_segments(all_roots, root_paths)
-    all_terminal, basal_terminal, apical_terminal = terminal_dendrites(
-        all_roots, root_paths, basal, apical
-    )
-    descendants = build_descendant_map(all_roots, root_paths)
+    descendants = SegmentTree(_segment_parents(all_roots, samples, sample_id_map, anchor_samples))
+    arbor_terminal = [root for root in all_roots if descendants.descendant_count(root) == 0]
+    terminal_ids = set(arbor_terminal)
+    basal_terminal = [root for root in basal if root in terminal_ids]
+    apical_terminal = [root for root in apical if root in terminal_ids]
+    all_terminal = sorted(basal_terminal + apical_terminal)
     lengths, surface_areas, volumes = _dendrite_geometry(
         segment_records, all_roots, parents, samples
     )
+    # Root distances include edges inside a multi-sample soma as well as cable.
+    node_paths = {root_sample[0]: (0.0, 0.0)}
+    stack = [root_sample[0]]
+    while stack:
+        parent = stack.pop()
+        start = samples[parent]
+        for child in children[parent]:
+            end = samples[child]
+            length = distance(start[2], end[2], start[3], end[3], start[4], end[4])
+            node_paths[child] = _extend_sum(node_paths[parent], length)
+            stack.append(child)
+    path_lengths = {root: fsum(node_paths[ids[-1]]) for root, ids in sample_id_map.items()}
     branch_order_map = compute_branch_order(all_roots, samples, children)
     dendrite_roots = sorted(basal + apical)
-    spatial_dimension, constant_axes = _spatial_dimension(samples)
+    spatial_dimension, constant_axes, plane_normal = _spatial_dimension(samples, root_sample)
     warnings = _diagnostics(
         samples,
         root_sample,
@@ -1046,7 +1043,7 @@ def build_morphology(
         unknown=unknown,
         descendants=descendants,
         segments=segment_records,
-        root_paths=root_paths,
+        path_lengths=path_lengths,
         arbor_terminal=arbor_terminal,
         all_terminal=all_terminal,
         basal_terminal=basal_terminal,
@@ -1060,6 +1057,7 @@ def build_morphology(
         parents=parents,
         spatial_dimension=spatial_dimension,
         constant_axes=constant_axes,
+        plane_normal=plane_normal,
         warnings=warnings,
         capabilities=capabilities,
     )

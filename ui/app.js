@@ -45,6 +45,7 @@ function activeFile() { return state.files.find((file) => file.id === state.acti
 function finite(value) { return typeof value === "number" && Number.isFinite(value); }
 function numeric(value) { const number = Number(value); return Number.isFinite(number) ? number : 0; }
 function formatNumber(value, digits = 1) {
+  if (value == null) return "—";
   const number = Number(value);
   if (!Number.isFinite(number)) return "—";
   if (Math.abs(number) >= 10000) return number.toExponential(2);
@@ -79,8 +80,8 @@ function metricInfo(key) {
   if (key === "sholl_step") return { label: "Radial shell width", unit: "units", digits: 2, definition: "Shell width in the SWC file's native coordinate units.", delta: "absolute" };
   const arborKnown = {
     all_arbor_total_length: ["All arbor · Total centerline length", "units", "Sum of all non-soma centerline edge lengths."],
-    all_arbor_total_area: ["All arbor · Lateral area", "units²", "Open-cylinder lateral area using each edge's distal SWC radius."],
-    all_arbor_total_volume: ["All arbor · Cylindrical volume", "units³", "Cylindrical volume using each edge's distal SWC radius."],
+    all_arbor_total_area: ["All arbor · Lateral area", "units²", "Tapered cable surface, excluding end caps. Soma attachments use the neurite radius."],
+    all_arbor_total_volume: ["All arbor · Cable volume", "units³", "Volume integrated along the tapered cable. Soma attachments use the neurite radius."],
     all_arbor_mean_root_path_length: ["All arbor · Mean root-path length", "units", "Mean segment-tip path length to the reconstruction root."],
     all_arbor_max_root_path_length: ["All arbor · Maximum root-path length", "units", "Largest segment-tip path length to the reconstruction root."],
     all_arbor_mean_median_diameter: ["All arbor · Mean median segment diameter", "units", "Mean across segments of twice the median SWC sample radius."],
@@ -101,8 +102,8 @@ function metricInfo(key) {
     const [, region, suffix] = regionMatch; const prefix = REGION_LABELS[region];
     const known = {
       total_length: ["Total centerline length", "units", "Sum of dendritic centerline edge lengths."],
-      total_area: ["Lateral dendritic area", "units²", "Open-cylinder lateral area using each edge's distal SWC radius."],
-      total_volume: ["Dendritic volume", "units³", "Cylindrical volume using each edge's distal SWC radius."],
+      total_area: ["Lateral dendritic area", "units²", "Tapered cable surface, excluding end caps. Soma attachments use the neurite radius."],
+      total_volume: ["Dendritic volume", "units³", "Volume integrated along the tapered cable. Soma attachments use the neurite radius."],
       mean_path_length: ["Mean root-path length across segments", "units", "Unweighted mean of segment-tip path lengths to the reconstruction root."],
       max_path_length: ["Maximum root-path length", "units", "Largest segment-tip path length to the reconstruction root."],
       mean_median_diameter: ["Mean median segment diameter", "units", "Mean across segments of twice the median SWC sample radius."],
@@ -402,12 +403,12 @@ function renderSegmentSummary(id) {
 }
 
 function flattenedMetrics(stats) {
-  const metadata = new Set(["warnings", "capabilities", "coordinate_unit", "analysis_origin", "radial_profile_origin", "root_is_soma", "constant_axes"]);
+  const metadata = new Set(["warnings", "capabilities", "measurement_schema", "coordinate_unit", "analysis_origin", "radial_profile_origin", "root_is_soma", "constant_axes"]);
   return Object.entries(stats).filter(([name]) => !metadata.has(name)).sort(([a], [b]) => metricInfo(a).label.localeCompare(metricInfo(b).label)).map(([name, value]) => {
     const info = metricInfo(name); let display;
     if (finite(value)) display = `${formatNumber(value, info.digits)}${info.unit ? ` ${info.unit}` : ""}`;
     else if (value && typeof value === "object") display = `${Object.keys(value).length} indexed values`;
-    else display = String(value);
+    else display = value == null ? "Unavailable" : String(value);
     return { name, display, info };
   });
 }

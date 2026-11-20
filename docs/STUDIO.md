@@ -50,6 +50,10 @@ convention is enforced by the file format:
 | `7` | glial process | glial-process and generic-arbor measurements |
 | other integer | non-standard | preserved and measured generically; explicit warning |
 
+Topological branch counts use maximal paths between a fork, anchor, or tip.
+The `number_of_all_arbor_branches` field counts these paths. Regional edit
+segments can split one topological branch into several labeled pieces.
+
 If an edge crosses a type boundary, its measurement is assigned by the distal
 sample type and the distal sample starts a new segment.
 
@@ -82,32 +86,18 @@ not silently infer micrometers. Files recorded in pixels or another unit must
 be calibrated before physical quantities are interpreted. The sixth SWC column
 is radius. Soma cable, surface area, and volume are excluded from arbor totals.
 
-For an edge with Euclidean centerline length `L` and distal sample radius `r`,
-REMOD uses:
-
-```text
-centerline length = L
-lateral area      = 2 * pi * r * L
-volume            = pi * r^2 * L
-```
-
-The area and volume formulas model each edge as an open cylinder whose radius
-is recorded by its distal SWC sample. This is the explicit convention of the
-current implementation. The article identifies these measurements but does not
-specify the compartment formula. For the bundled NMO_01999 fixture, the
-resulting centerline length, lateral area, and volume reproduce the values in
-its [NeuroMorpho.Org morphometry
-record](https://neuromorpho.org/api/morphometry/id/1999). That agreement is a
-fixture-level consistency check, not proof of publication-era provenance or
-validation for every SWC file. The soma radius is not used for a
-soma-to-neurite edge. A zero-length edge contributes zero length, area, and
-volume.
+Area and volume use the shared [cable geometry](ALGORITHM.md#3-geometry).
+The radius varies linearly between neurite samples. The first edge leaving
+the soma uses its distal neurite radius throughout. Inserting an interpolated
+sample into this cable preserves length, lateral area, and volume.
+A coincident pair of endpoints contributes zero length and volume. Its
+frustum lateral area is the annular area if its radii differ.
 
 Other reported measurements use these definitions:
 
 - **total length, area, and volume:** sums over the selected segments;
 - **root-path length:** the sum of full segment lengths from a segment through
-  its proximal ancestors to the graph-root anchor;
+  its proximal ancestors to the graph-root anchor, including any soma-contour edges on that path;
 - **median segment diameter:** twice the median sample radius within a segment;
 - **fractional diameter taper:** `(proximal diameter - distal diameter) /
   proximal diameter`;
@@ -116,8 +106,9 @@ Other reported measurements use these definitions:
 - **branch-order summaries:** segment count and unweighted mean segment or path
   length within each centrifugal order.
 
-The proximal and distal diameters used for taper are those of the first and
-last samples in the segment. A positive taper value denotes narrowing toward
+Taper uses the two endpoints of the measured segment, including its proximal
+attachment under the same soma convention. Per-length taper is undefined
+for a zero-length segment and is recorded as JSON null. A positive taper value denotes narrowing toward
 the distal end; a negative value denotes widening.
 
 ## Radial and Sholl analysis
@@ -134,6 +125,11 @@ Aggregate statistics apply the same capability boundary: morphologies for which
 a dendrite-specific, Sholl, or radial measurement is unavailable are excluded
 from that metric's mean and sample count, not inserted as zeros. This permits
 mixed real-world cohorts without silently depressing soma-dependent results.
+A mean or maximum over an empty region is undefined and is excluded from
+its cohort sample count. Regional totals and counts retain meaningful zeros
+in eligible cells. Cohort summaries omit radial distributions if shell steps
+differ and report this in `radial_bins_comparable`. Reanalyze older SWCs
+with the same measurement schema before pooling area, volume, or taper.
 
 For each requested sphere radius, intersection counts are calculated from the
 exact intersections between a straight SWC edge and the sphere. A contact at
@@ -175,7 +171,7 @@ segment. An amount in `units` is an absolute centerline distance in native SWC
 coordinates applied to each target.
 
 - **shrink:** removes the requested length from the distal end. The remaining
-  segment must have positive length. Any downstream arbor is translated by the
+  segment must have positive length. A cut inside an edge interpolates the endpoint radius. Any downstream arbor is translated by the
   tip displacement so its internal geometry and attachment are preserved.
 - **remove:** removes each selected segment and its complete distal subtree.
 - **extend:** appends the requested centerline length. For a nonterminal target,
@@ -196,8 +192,8 @@ The browser interface previews the exact serialized and reanalyzed result
 without mutating the active morphology. Applying promotes that same artifact;
 it does not repeat random selection or geometry generation. An applied edit
 retains its exact prior state for undo. Capacity failures cannot consume an undo
-slot or partially replace a workspace analysis. Studio supplies an
-explicit seed for stochastic requests that do not already have one.
+slot or partially replace a workspace analysis. Every stochastic request records an explicit seed. Reusing it with the
+same input and options reproduces the selection and generated coordinates.
 
 Extension and branching divide the requested distance into steps drawn from
 `length_distribution.txt`; the final step is truncated when necessary so the
@@ -207,8 +203,11 @@ first steps of two new daughters use opposite azimuths on that cone. With a
 soma root, every generated endpoint must have a soma distance greater than or
 equal to its parent endpoint. Without a soma, no soma-radial claim is possible,
 so growth follows local forward direction and retains the `NO_SOMA_ROOT`
-warning. A 2D reconstruction uses the two in-plane directions and generated
-points retain the constant coordinate. Growth is rejected for a 0D/1D input
+warning. Intrinsic dimension is the numerical rank of the root-relative coordinate
+matrix, normalized by its largest component. Singular values above
+`largest singular value × max(sample count, 3) × machine epsilon` count
+toward the rank. Planar growth follows the two directions in the fitted plane,
+including an oblique plane. An axis-aligned plane retains its constant coordinate. Growth is rejected for a 0D/1D input
 because a meaningful deflection plane is absent.
 
 `extend` and `branch` accept only type-3/type-4 targets. Their empirical length
@@ -240,7 +239,8 @@ verified atomic writer; force may replace only a regular, single-link file,
 never an input alias. Browser downloads use the browser's save behavior.
 
 Output headers record the source file name, selector, segment identifiers,
-action, amounts, and seed without adding local paths or timestamps. Existing
+action, amounts, and seed without adding local paths or timestamps. Header
+segment identifiers refer to the input file before renumbering. Existing
 source comments are preserved unchanged. Long target lists span multiple
 `# segment_ids:` lines without dropping IDs. Browser filenames are plain names
 of at most 240 UTF-8 bytes; automatically generated duplicate, edit, and export

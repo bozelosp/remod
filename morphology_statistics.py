@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from math import ceil, floor, hypot, inf, sqrt
-from typing import Dict, Sequence
+from typing import Sequence
 
 import numpy as np
 
-FLOAT_EPSILON = np.finfo(float).eps
+from remod.metrics import _finite_sum
+from remod.model import proximal_cable_radius
+
 MAX_SHOLL_BINS = 10_000
 
 
@@ -21,10 +22,6 @@ def _origin_coords(origin_samples: Sequence[Sequence[float]]) -> np.ndarray:
     return np.mean(np.asarray([sample[2:5] for sample in roots], dtype=float), axis=0)
 
 
-def _coords(samples, indices) -> np.ndarray:
-    return np.asarray([samples[index][2:5] for index in indices], dtype=float)
-
-
 def _mean_by_branch_order(dendrite_roots, branch_order, values):
     grouped = defaultdict(list)
     for root in dendrite_roots:
@@ -35,19 +32,19 @@ def _mean_by_branch_order(dendrite_roots, branch_order, values):
 def total_length(dendrite_roots, lengths) -> float:
     """Return total centerline length for the selected segments."""
 
-    return float(sum(lengths[root] for root in dendrite_roots))
+    return _finite_sum((lengths[root] for root in dendrite_roots), "total length")
 
 
 def total_area(dendrite_roots, surface_areas) -> float:
     """Return total lateral surface area for the selected segments."""
 
-    return float(sum(surface_areas[root] for root in dendrite_roots))
+    return _finite_sum((surface_areas[root] for root in dendrite_roots), "total lateral area")
 
 
 def total_volume(dendrite_roots, volumes) -> float:
-    """Return total cylindrical compartment volume for selected segments."""
+    """Return total compartment volume for selected segments."""
 
-    return float(sum(volumes[root] for root in dendrite_roots))
+    return _finite_sum((volumes[root] for root in dendrite_roots), "total volume")
 
 
 def path_length(dendrite_roots, root_paths, lengths):
@@ -68,22 +65,27 @@ def median_radius(dendrite_roots, dendrite_samples):
     }
 
 
-def diameter_taper(dendrite_roots, dendrite_samples, lengths):
+def diameter_taper(dendrite_roots, dendrite_samples, lengths, samples=None):
     """Return fractional and length-normalized diameter taper per segment.
 
     ``fraction`` is ``(proximal - distal) / proximal``. ``per_length`` is the
     absolute diameter change divided by segment centerline length.
     """
 
+    if samples is None:
+        samples = {row[0]: row for segment in dendrite_samples.values() for row in segment}
     result = {}
     for root in dendrite_roots:
         segment = dendrite_samples[root]
-        proximal = 2.0 * float(segment[0][5])
+        first = segment[0]
+        parent = samples.get(first[6])
+        r0 = first[5] if parent is None else proximal_cable_radius(parent[1], first[1], parent[5], first[5])
+        proximal = 2.0 * r0
         distal = 2.0 * float(segment[-1][5])
         segment_length = float(lengths[root])
         result[root] = {
             "fraction": 0.0 if proximal == 0 else (proximal - distal) / proximal,
-            "per_length": 0.0
+            "per_length": None
             if segment_length == 0
             else (proximal - distal) / segment_length,
         }
@@ -116,11 +118,7 @@ def _bound_value(step: float, index: int) -> int | float:
 
 
 def radial_profiles(samples, parents, origin_samples, radius, parameter):
-    """Studio metric names over the kernel's exact, work-bounded radial solver.
-
-    This shares contact classification and finite serialization safeguards, not
-    the kernel's different branch segmentation or frustum area/volume model.
-    """
+    """Partition selected cable using the shared exact sphere-contact solver."""
     from remod.model import Morphology, Node
     from remod.metrics import _edge_length, _radial_profile
 

@@ -63,7 +63,6 @@ an explicit total and truncation flag.
 | IDs, kinds, parents | Signed 64-bit; IDs positive | Sparse maps, not identifier-sized arrays |
 | Browser integer fields and seeds | Magnitude at most 2^53 - 1 | Exact JavaScript identity |
 | Coordinates, radii, results | Finite binary64; radii positive | Explicit rejection of unrepresentable geometry |
-| Studio ancestor links | 1,000,000 | Bounds potentially quadratic root/descendant storage |
 | Studio selected edit work | 2,000,000 sample visits | Bounds repeated subtree transformations |
 | Radial shells / work | 10,000 / 200,000 weighted units per profile call | Bounded exact arithmetic and partitions |
 | HTTP body / JSON depth | 24 MiB / 8 levels | Bounds framing and decoded payload |
@@ -84,19 +83,17 @@ solving. Studio invokes bounded profiles for the generic arbor and eligible
 dendritic regions; the number of such profiles is fixed.
 
 Growth reserves worst-case samples from the minimum empirical step before
-generating any points. Wide-tree sibling counting is linear; deeply segmented
-trees may exceed the explicit ancestor budget. The kernel uses iterative,
-linear-storage topology without Studio's descendant tables. The bundled examples
+generating any points. Both engines use linear storage for topology. The full engine indexes each
+subtree as an interval in depth-first order and computes root distances once. The bundled examples
 and representative public SWCs fit the limits. Multiple application instances,
 browser overhead, transient serialization allocations, and total disk usage
 remain OS responsibilities; these budgets are not a process RSS guarantee.
 
 ## Scientific and filesystem integrity
 
-[STUDIO.md](STUDIO.md) defines the cylinder/compartment/seeded-growth model;
-[ALGORITHM.md](ALGORITHM.md) defines the kernel's frustum/topological model.
-Their shared radial solver, strict input tokens, and file primitives do not
-erase those scientific differences. Cache keys bind source bytes, radial step,
+Both engines use the shared cable geometry and radial solver in
+[ALGORITHM.md](ALGORITHM.md). Compartment edits and seeded growth are defined in
+[STUDIO.md](STUDIO.md). Cache keys bind source bytes, radial step,
 and analysis version. Cached inputs are not mutated by edits. Preview is the
 exact serialized, reparsed, reanalyzed artifact later applied; no random work is
 repeated on apply. Undo restores the prior artifact. Workspace capacity checks

@@ -16,12 +16,8 @@ from morphology_statistics import (
     branch_order_path_length,
     diameter_taper,
     median_radius,
-    path_length,
     radial_profiles,
     sholl_branch_points,
-    sholl_intersections,
-    sholl_length,
-    sholl_profiles,
     total_area,
     total_length,
     total_volume,
@@ -105,6 +101,10 @@ def summarize_statistics(
 
     file_names = sorted(results)
     measurements = [results[name] for name in file_names]
+    schemas = {item.get("measurement_schema") for item in measurements}
+    if len(schemas) > 1:
+        raise ValueError("cohort measurement conventions differ; reanalyze the source SWCs together")
+    steps = {item.get("sholl_step") for item in measurements}
     metric_names = sorted({key for values in measurements for key in values})
     scalar_metrics: dict[str, object] = {}
     distribution_metrics: dict[str, object] = {}
@@ -132,10 +132,12 @@ def summarize_statistics(
     }
 
     for metric in metric_names:
+        if metric.startswith(("sholl_", "radial_")) and len(steps) > 1:
+            continue
         values = [
             item[metric]
             for item in measurements
-            if metric in item and _metric_supported(item, metric)
+            if item.get(metric) is not None and _metric_supported(item, metric)
         ]
         if values and all(_finite_number(value) for value in values):
             scalar_metrics[metric] = _describe(values)  # type: ignore[arg-type]
@@ -149,6 +151,8 @@ def summarize_statistics(
             all(_finite_number(item) for item in value.values()) for value in mappings
         ):
             continue
+        # JSON turns numeric bin keys into strings on a save/load round trip.
+        mappings = [{str(key): value for key, value in mapping.items()} for mapping in mappings]
         keys = sorted({key for value in mappings for key in value}, key=_mapping_key)
         bins: dict[str, object] = {}
         for key in keys:
@@ -160,6 +164,8 @@ def summarize_statistics(
         distribution_metrics[metric] = bins
 
     return {
+        "measurement_schema": next(iter(schemas), None),
+        "radial_bins_comparable": len(steps) <= 1,
         "file_count": len(file_names),
         "files": file_names,
         "capability_counts": capability_counts,
@@ -179,26 +185,25 @@ def _require_finite(value, location: str = "statistics") -> None:
         raise ValueError(f"{location} is not finite")
 
 
-def _mean_taper(roots, taper, key: str) -> float:
-    values = [taper[root][key] for root in roots]
-    return float(np.mean(values)) if values else 0.0
+def _mean_taper(roots, taper, key: str) -> float | None:
+    values = [taper[root][key] for root in roots if taper[root][key] is not None]
+    return mean(values) if values else None
 
 
-def _mean_for_roots(roots, values) -> float:
+def _mean_for_roots(roots, values) -> float | None:
     selected = [float(values[root]) for root in roots]
-    return float(np.mean(selected)) if selected else 0.0
+    return mean(selected) if selected else None
 
 
-def _max_for_roots(roots, values) -> float:
+def _max_for_roots(roots, values) -> float | None:
     selected = [float(values[root]) for root in roots]
-    return max(selected, default=0.0)
+    return max(selected, default=None)
 
 
-def _region_statistics(roots, branch_order, lengths, root_paths) -> dict:
+def _region_statistics(roots, branch_order, lengths, path_lengths) -> dict:
     frequency, maximum = branch_order_frequency(roots, branch_order)
     segment_lengths = branch_order_dlength(roots, branch_order, maximum, lengths)
-    paths = path_length(roots, root_paths, lengths)
-    path_lengths = branch_order_path_length(roots, branch_order, maximum, paths)
+    path_lengths = branch_order_path_length(roots, branch_order, maximum, path_lengths)
     return {
         "frequency": frequency,
         "segment_length": segment_lengths,
@@ -213,20 +218,16 @@ def compute_statistics_for_morphology(
 
     if not np.isfinite(sholl_step) or sholl_step <= 0:
         raise ValueError("Sholl step must be positive")
-    taper = diameter_taper(
-        parsed.dendrite_roots, parsed.segments, parsed.lengths
-    )
-    path_lengths = path_length(
-        parsed.dendrite_roots, parsed.root_paths, parsed.lengths
-    )
-    median_diameters = {
-        root: 2.0 * radius
-        for root, radius in median_radius(
-            parsed.dendrite_roots, parsed.segments
-        ).items()
+    all_taper = diameter_taper(parsed.arbor_roots, parsed.segments, parsed.lengths, parsed.samples)
+    taper = {root: all_taper[root] for root in parsed.dendrite_roots}
+    path_lengths = {root: parsed.path_lengths[root] for root in parsed.dendrite_roots}
+    all_median_diameters = {
+        root: 2.0 * radius for root, radius in median_radius(parsed.arbor_roots, parsed.segments).items()
     }
+    median_diameters = {root: all_median_diameters[root] for root in parsed.dendrite_roots}
 
     results: dict[str, object] = {
+        "measurement_schema": "remod.morphometry.v2",
         "coordinate_unit": "unspecified",
         "analysis_origin": "soma" if parsed.root_is_soma else "reconstruction_root",
         "root_is_soma": parsed.root_is_soma,
@@ -303,24 +304,13 @@ def compute_statistics_for_morphology(
     }
     for name, roots in regions.items():
         grouped = _region_statistics(
-            roots, parsed.branch_order, parsed.lengths, parsed.root_paths
+            roots, parsed.branch_order, parsed.lengths, parsed.path_lengths
         )
         results[f"number_of_{name}_dendrites_per_branch_order"] = grouped["frequency"]
         results[f"{name}_dendritic_length_per_branch_order"] = grouped["segment_length"]
         results[f"{name}_path_length_per_branch_order"] = grouped["path_length"]
 
-    all_path_lengths = path_length(
-        parsed.arbor_roots, parsed.root_paths, parsed.lengths
-    )
-    all_taper = diameter_taper(
-        parsed.arbor_roots, parsed.segments, parsed.lengths
-    )
-    all_median_diameters = {
-        root: 2.0 * radius
-        for root, radius in median_radius(
-            parsed.arbor_roots, parsed.segments
-        ).items()
-    }
+    all_path_lengths = parsed.path_lengths
     results.update(
         {
             "number_of_all_arbor_segments": len(parsed.arbor_roots),
@@ -355,6 +345,15 @@ def compute_statistics_for_morphology(
             "diameter_taper_by_segment": all_taper,
         }
     )
+    # A type transition splits regional edit segments but does not create a fork.
+    topological_roots = [
+        root for root, parent in parsed.descendants.parents.items()
+        if parent is None or parsed.branch_order[root] != parsed.branch_order[parent]
+    ]
+    results["number_of_all_arbor_branches"] = len(topological_roots)
+    results["number_of_all_arbor_branches_per_branch_order"] = branch_order_frequency(
+        topological_roots, parsed.branch_order
+    )[0]
     compartment_groups = {
         "axon": parsed.axon,
         "undefined": parsed.undefined,
@@ -373,7 +372,7 @@ def compute_statistics_for_morphology(
         parsed.arbor_roots,
         parsed.branch_order,
         parsed.lengths,
-        parsed.root_paths,
+        parsed.path_lengths,
     )
     results["number_of_all_arbor_segments_per_branch_order"] = grouped["frequency"]
     results["all_arbor_length_per_branch_order"] = grouped["segment_length"]
@@ -388,11 +387,20 @@ def compute_statistics_for_morphology(
     results["radial_profile_origin"] = (
         "soma" if parsed.root_is_soma else "reconstruction_root"
     )
-    radial = radial_profiles(
-        parsed.samples, parsed.parents, origin_samples, step, arbor_types
-    )
-    results["radial_all_arbor_length"] = radial["length"]
-    results["radial_all_arbor_intersections"] = radial["intersections"]
+    profiles_by_type = {}
+
+    def profile(kinds):
+        selected = frozenset(kinds & arbor_types)
+        if selected not in profiles_by_type:
+            profiles_by_type[selected] = (
+                radial_profiles(parsed.samples, parsed.parents, origin_samples, step, selected)
+                if selected else {"length": {}, "intersections": {}}
+            )
+        return profiles_by_type[selected]
+
+    radial = profile(arbor_types)
+    results["radial_all_arbor_length"] = dict(radial["length"])
+    results["radial_all_arbor_intersections"] = dict(radial["intersections"])
     radial_branchpoints = sholl_branch_points(
         parsed.arbor_branch_points, parsed.samples, origin_samples, step
     )
@@ -401,21 +409,17 @@ def compute_statistics_for_morphology(
         bound: radial_branchpoints.get(bound, 0) for bound in radial_bounds
     }
 
-    profiles = (
-        sholl_profiles(parsed.samples, parsed.parents, parsed.soma_samples, step)
-        if parsed.root_is_soma
-        else {
-            name: {"length": {}, "intersections": {}}
-            for name in ("all", "basal", "apical")
-        }
-    )
+    profiles = {
+        name: profile(kinds if parsed.root_is_soma else set())
+        for name, kinds in (("all", {3, 4}), ("basal", {3}), ("apical", {4}))
+    }
     branchpoint_ids = {
         "all": parsed.branch_points,
         "basal": parsed.basal_branch_points,
         "apical": parsed.apical_branch_points,
     }
     for name in regions:
-        results[f"sholl_{name}_length"] = profiles[name]["length"]
+        results[f"sholl_{name}_length"] = dict(profiles[name]["length"])
         observed = (
             sholl_branch_points(
                 branchpoint_ids[name], parsed.samples, parsed.soma_samples, step
@@ -427,7 +431,7 @@ def compute_statistics_for_morphology(
             bound: observed.get(bound, 0) for bound in profiles[name]["length"]
         }
     for name in regions:
-        results[f"sholl_{name}_intersections"] = profiles[name]["intersections"]
+        results[f"sholl_{name}_intersections"] = dict(profiles[name]["intersections"])
     _require_finite(results)
     return results
 

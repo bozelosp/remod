@@ -55,8 +55,8 @@ class StudioIntegrityTests(unittest.TestCase):
         with patch("remodeling_actions.MAX_EDIT_WORK", 1):
             with self.assertRaisesRegex(ValueError, "sample visits"):
                 remodel_text(CELL, RemodelRequest("cell.swc", "all_terminal", "scale", amount=90))
-        source = "1 1 0 0 0 1 -1\n2 3 1 0 0 1 1\n3 3 2 0 0 1e-200 2\n"
-        with self.assertRaisesRegex(ValueError, "underflows"):
+        source = "1 1 0 0 0 1 -1\n2 3 1 0 0 1e-200 1\n3 3 2 0 0 1e-200 2\n"
+        with self.assertRaisesRegex(ValueError, "numeric resolution"):
             parse_swc_text(source)
 
     def test_generated_names_are_bounded_without_altering_source_metadata(self):
@@ -111,10 +111,7 @@ class StudioIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "JavaScript"):
             analyze_text(source)
 
-    def test_topology_growth_and_exact_radial_work_fail_before_expensive_work(self):
-        with patch("swc_parser.MAX_TOPOLOGY_LINKS", 2):
-            with self.assertRaisesRegex(ValueError, "ancestor links"):
-                parse_swc_text(CELL)
+    def test_growth_and_exact_radial_work_fail_before_expensive_work(self):
         with patch("remodeling_actions.MAX_NODES", 5), patch("remodeling_actions.create_points", side_effect=AssertionError("generated")):
             with self.assertRaisesRegex(ValueError, "generation budget"):
                 remodel_text(CELL, RemodelRequest("cell.swc", "all_terminal", "extend", amount=100))

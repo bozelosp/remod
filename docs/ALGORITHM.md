@@ -3,8 +3,8 @@
 This document defines the `remod` package and `python -m remod` kernel CLI:
 their data model, transformations, measurements, and numerical conventions.
 It is normative for that interface. The interactive Studio and `remod_cli.py`
-retain their distinct cylinder/compartment/growth contract in
-[STUDIO.md](STUDIO.md); they are not aliases for this kernel.
+share the cable geometry defined here. Their compartment selections and
+seeded growth operations are defined in [STUDIO.md](STUDIO.md).
 
 ## 1. Morphology
 
@@ -81,6 +81,12 @@ A_v=\pi(r_0+r_1)\sqrt{L_v^2+(r_1-r_0)^2},
 \[
 Q_v=\frac{\pi L_v}{3}(r_0^2+r_0r_1+r_1^2).
 \]
+
+On a soma-to-neurite edge, the soma specifies the attachment position.
+The first neurite radius supplies both endpoint radii for that edge. A soma
+radius measures a different compartment and is excluded from neurite taper.
+All other edges use their two recorded radii. Cutting an edge interpolates
+the effective radii under this same convention.
 
 Totals are `math.fsum` over selected edges. Unlike a distal-radius cylinder,
 these formulas are invariant when an edge is subdivided at an exactly

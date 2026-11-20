@@ -113,6 +113,7 @@ class MetricSource:
     aggregate: bool
     note: str
     unavailable: bool = False
+    sholl_available: bool = True
 
     def scalar(self, name: str) -> Measurement:
         if name not in self.scalars:
@@ -137,7 +138,7 @@ class MetricSource:
 
     def series(self, name: str) -> list[tuple[float, Measurement]]:
         if name not in self.distributions:
-            if self.unavailable:
+            if self.unavailable or (name.startswith("sholl_") and not self.sholl_available):
                 return []
             raise StatisticsError(f"missing distribution metric: {name}")
         values = _mapping(self.distributions[name], name)
@@ -210,10 +211,13 @@ def _aggregate_source(path: Path) -> MetricSource:
     note = f"Aggregate mean across {count} {suffix}"
     if count > 1:
         note += "; error bars show population SD"
-    unavailable = summary.get("capability_counts", {}).get("dendrite_specific_morphometrics") == 0
+    capabilities = summary.get("capability_counts", {})
+    unavailable = capabilities.get("dendrite_specific_morphometrics") == 0
+    sholl_available = (capabilities.get("soma_centered_sholl") != 0
+                       and summary.get("radial_bins_comparable", True))
     if unavailable:
         note += "; no eligible dendritic measurements"
-    return MetricSource(scalars, distributions, True, note, unavailable)
+    return MetricSource(scalars, distributions, True, note, unavailable, sholl_available)
 
 
 def _file_source(path: Path, name: str) -> MetricSource:

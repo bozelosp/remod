@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from math import isfinite
 from pathlib import Path
@@ -75,7 +75,7 @@ def _source_id(source: str) -> str:
 
 def _analysis_id(source_id: str, sholl_step: float) -> str:
     digest = sha256()
-    digest.update(b"remod-analysis-v4\0")
+    digest.update(b"remod-analysis-v5\0")
     digest.update(source_id.encode("ascii"))
     digest.update(format(float(sholl_step), ".17g").encode("ascii"))
     return digest.hexdigest()
@@ -376,7 +376,7 @@ def select_dendrites(
             request.random_ratio / 100.0,
             random.Random(request.seed),
         )
-        label = f"random {label} ({request.random_ratio:g}%)"
+        label = f"random {label} ({request.random_ratio!s}%)"
     else:
         raise ValueError(f"unknown arbor selector: {request.who}")
 
@@ -410,10 +410,10 @@ def _edit_header(
         f"# action: {request.action}",
     ]
     if request.amount is not None:
-        values.append(f"# amount: {request.amount:g} {request.extent_unit}")
+        values.append(f"# amount: {request.amount!s} {request.extent_unit}")
     if request.radius_change is not None:
         values.append(
-            f"# radius_change: {request.radius_change:g} {request.radius_unit}"
+            f"# radius_change: {request.radius_change!s} {request.radius_unit}"
         )
     values.append(f"# seed: {request.seed if request.seed is not None else 'none'}")
     return "\n".join(values)
@@ -428,7 +428,9 @@ def remodel_text(
     """Apply one edit to SWC text and reparse the exact serialized result."""
 
     validate_remodel_request(request)
-    working = deepcopy(parsed) if parsed is not None else parse_swc_text(source)
+    if request.seed is None and (request.who.startswith("random_") or request.action in {"extend", "branch"}):
+        request = replace(request, seed=random.SystemRandom().getrandbits(53))
+    working = parsed if parsed is not None else parse_swc_text(source)
     targets, selector = select_dendrites(request, working)
     if request.action in {"extend", "branch"}:
         unsupported = sorted(
@@ -452,17 +454,12 @@ def remodel_text(
         if working.root_is_soma
         else None
     )
-    plane_axis = (
-        {"x": 0, "y": 1, "z": 2}[working.constant_axes[0]]
-        if working.spatial_dimension == 2 and len(working.constant_axes) == 1
-        else None
-    )
     edited = execute_action(
         targets,
         request.action,
         request.amount,
         request.extent_unit,
-        working.segments,
+        deepcopy(working.segments) if parsed is not None else working.segments,
         working.lengths,
         request.radius_change,
         working.anchor_samples,
@@ -470,7 +467,7 @@ def remodel_text(
         radius_unit=request.radius_unit,
         seed=request.seed,
         growth_origin=growth_origin,
-        plane_axis=plane_axis,
+        plane_normal=working.plane_normal,
     )
     _comments, samples = parse_swc_lines(edited)
     validate_samples(samples)
@@ -523,8 +520,8 @@ def morphology_payload(parsed: ParsedMorphology) -> dict[str, object]:
             parsed.branch_order[root],
             root in terminal,
             len(parsed.segments[root]),
-            parsed.root_paths[root][1] if len(parsed.root_paths[root]) > 1 else None,
-            len(parsed.descendants[root]),
+            parsed.descendants.parents[root],
+            parsed.descendants.descendant_count(root),
         ]
         for root in parsed.arbor_roots
     ]

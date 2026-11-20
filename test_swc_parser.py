@@ -142,11 +142,7 @@ def remodel(
         radius_unit=radius_unit,
         seed=seed,
         growth_origin=working.root_sample[2:5] if working.root_is_soma else None,
-        plane_axis=(
-            {"x": 0, "y": 1, "z": 2}[working.constant_axes[0]]
-            if working.spatial_dimension == 2 and len(working.constant_axes) == 1
-            else None
-        ),
+        plane_normal=working.plane_normal,
     )
     _comments, serialized_samples = parse_swc_lines(lines)
     validate_samples(serialized_samples)
@@ -399,15 +395,15 @@ class SegmentTopologyAndGeometryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite numeric range"):
             parse_text(morphology)
 
-    def test_area_and_volume_use_the_distal_sample_radius(self):
+    def test_soma_attachment_cylinder_and_tapering_neurite_frustum(self):
         morphology = """\
 1 1 0 0 0 10 -1
 2 3 2 0 0 1 1
 3 3 5 0 0 2 2
 """
         parsed = parse_text(morphology)
-        self.assertAlmostEqual(sum(parsed.surface_areas.values()), 16.0 * pi)
-        self.assertAlmostEqual(total_dendritic_volume(parsed), 14.0 * pi)
+        self.assertAlmostEqual(sum(parsed.surface_areas.values()), (4 + 3 * sqrt(10)) * pi)
+        self.assertAlmostEqual(total_dendritic_volume(parsed), 9.0 * pi)
 
     def test_type_change_starts_a_segment_without_incrementing_branch_order(self):
         morphology = """\
@@ -440,7 +436,63 @@ class SegmentTopologyAndGeometryTests(unittest.TestCase):
 3 3 0 0 0 1 2
 """
         zero_stats = statistics_for_text(zero_length)
-        self.assertEqual(zero_stats["diameter_taper_by_dendrite"][2]["per_length"], 0.0)
+        self.assertIsNone(zero_stats["diameter_taper_by_dendrite"][2]["per_length"])
+
+
+    def test_shared_frustum_subdivision_shrink_and_soma_attachment(self):
+        from remod import analyze, parse_swc, trim_terminal
+
+        coarse = "1 1 0 0 0 9 -1\n2 3 1 0 0 2 1\n4 3 5 0 0 1 2\n"
+        refined = coarse.replace("4 3 5 0 0 1 2", "3 3 3 0 0 1.5 2\n4 3 5 0 0 1 3")
+        expected_area = pi * (4 + 3 * sqrt(17))
+        expected_volume = pi * (4 + 28 / 3)
+        for source in (coarse, refined):
+            stats = statistics_for_text(source)
+            kernel = analyze(parse_swc(source))["geometry"]
+            for observed in (stats["all_total_area"], kernel["total_lateral_area"]):
+                self.assertAlmostEqual(observed, expected_area)
+            for observed in (stats["all_total_volume"], kernel["total_volume"]):
+                self.assertAlmostEqual(observed, expected_volume)
+        edited = remodel_text(coarse, RemodelRequest(
+            "cell.swc", "all_terminal", "shrink", amount=2, extent_unit="units"
+        ))
+        tip = next(row for row in edited.parsed.samples.values() if row[2] == 3)
+        self.assertEqual(tip[5], 1.5)
+        self.assertEqual(trim_terminal(parse_swc(coarse), 2, length=2).node(4).radius, tip[5])
+        self.assertEqual(trim_terminal(parse_swc(coarse), 2, length=4.5).node(2).radius, 2)
+
+    def test_label_transition_and_soma_contour_preserve_branch_and_path(self):
+        source = "20 3 5 0 0 1 9\n1 1 0 0 0 8 -1\n4 4 7 0 0 2 20\n9 1 2 0 0 7 1"
+        stats = statistics_for_text(source)
+        self.assertEqual(stats["number_of_all_arbor_branches"], 1)
+        self.assertEqual(stats["number_of_all_arbor_segments"], 2)
+        self.assertEqual(stats["path_length_by_segment"], {20: 5.0, 4: 7.0})
+        self.assertEqual(stats["diameter_taper_by_segment"][4]["fraction"], -1.0)
+
+    def test_oblique_plane_growth_and_collinear_reconstruction(self):
+        line = "1 1 0 0 0 1 -1\n2 3 1 2 3 1 1\n3 3 2 4 6 1 2"
+        req = RemodelRequest("cell.swc", "all_terminal", "branch", amount=20, seed=7)
+        self.assertEqual(parse_swc_text(line).spatial_dimension, 1)
+        with self.assertRaisesRegex(ValueError, "2D"):
+            remodel_text(line, req)
+        plane = "1 1 0 0 0 1 -1\n2 3 2 0 2 1 1\n3 3 2 1 3 1 2"
+        result = remodel_text(plane, req)
+        self.assertEqual(result.parsed.spatial_dimension, 2)
+        for row in result.parsed.samples.values():
+            self.assertAlmostEqual(row[2] + row[3], row[4])
+        tiny = plane.replace("2 0 2", "2e-10 0 2e-10").replace("2 1 3", "2e-10 1e-10 3e-10")
+        self.assertEqual(parse_swc_text(tiny).spatial_dimension, 2)
+
+    def test_deep_segmented_tree_uses_linear_subtree_index(self):
+        count = 1600
+        rows = ["1 1 0 0 0 1 -1"]
+        for i in range(1, count + 1):
+            rows.append(f"{2*i} 3 {i} 0 0 1 {max(1, 2*i-2)}")
+            rows.append(f"{2*i+1} 3 {i} 1 0 1 {2*i}")
+        tree = parse_swc_text("\n".join(rows))
+        self.assertEqual(tree.path_lengths[2*count], count + 1)
+        self.assertEqual(tree.descendants.descendant_count(2), len(tree.arbor_roots) - 1)
+        self.assertEqual(len(tree.descendants.order), len(tree.arbor_roots))
 
 
 class BundledMorphologyGoldenTests(unittest.TestCase):
@@ -462,8 +514,8 @@ class BundledMorphologyGoldenTests(unittest.TestCase):
         )
         self.assertEqual(max(parsed.branch_order.values()), 6)
         self.assertAlmostEqual(stats["all_total_length"], 2605.5130433646286)
-        self.assertAlmostEqual(stats["all_total_area"], 8718.75174012877)
-        self.assertAlmostEqual(stats["all_total_volume"], 3696.0073472414906)
+        self.assertAlmostEqual(stats["all_total_area"], 8928.512780561623)
+        self.assertAlmostEqual(stats["all_total_volume"], 3865.5332556329545)
         self.assertAlmostEqual(stats["basal_total_length"], 1575.7592481101744)
         self.assertAlmostEqual(stats["apical_total_length"], 1029.7537952544544)
 
@@ -480,8 +532,8 @@ class BundledMorphologyGoldenTests(unittest.TestCase):
             {1: 6, 2: 10, 3: 8, 4: 4, 5: 2},
         )
         self.assertAlmostEqual(stats["all_total_length"], 2140.5192623696316)
-        self.assertAlmostEqual(stats["all_total_area"], 7353.333392267095)
-        self.assertAlmostEqual(stats["all_total_volume"], 3283.8597001250155)
+        self.assertAlmostEqual(stats["all_total_area"], 7531.553751615463)
+        self.assertAlmostEqual(stats["all_total_volume"], 3435.0299604125717)
 
     def test_sholl_length_and_regional_partitions_conserve_geometry(self):
         stats = compute_statistics(BUNDLED_MORPHOLOGY, sholl_step=20.0)
@@ -677,6 +729,21 @@ class SerializationTests(unittest.TestCase):
         self.assertEqual(
             summary["capability_counts"]["dendrite_specific_morphometrics"], 1
         )
+
+
+    def test_cohort_means_and_radial_bins_use_comparable_observations(self):
+        a = statistics_for_text(UNBRANCHED_MORPHOLOGY)
+        b = statistics_for_text(UNBRANCHED_MORPHOLOGY.replace("2 3 ", "2 4 "))
+        summary = summarize_statistics({"a": a, "b": json.loads(json.dumps(b))})
+        self.assertEqual(summary["scalar_metrics"]["apical_total_length"]["sample_count"], 2)
+        self.assertEqual(summary["scalar_metrics"]["apical_mean_path_length"]["sample_count"], 1)
+        self.assertEqual(summary["distribution_metrics"]["sholl_all_length"]["20"]["mean"], 5.0)
+        summary = summarize_statistics({"a": a, "b": {**b, "sholl_step": 10.0}})
+        self.assertFalse(summary["radial_bins_comparable"])
+        self.assertNotIn("sholl_all_length", summary["distribution_metrics"])
+        self.assertIn("all_total_length", summary["scalar_metrics"])
+        with self.assertRaisesRegex(ValueError, "measurement conventions differ"):
+            summarize_statistics({"old": {"all_total_area": 1.0}, "current": a})
 
 
 class InMemoryEngineTests(unittest.TestCase):
@@ -876,6 +943,24 @@ class CommandLineIntegrationTests(unittest.TestCase):
             length = summary["scalar_metrics"]["all_total_length"]
             self.assertAlmostEqual(length["mean"], 4.0 + 2.0 * sqrt(2.0))
             self.assertEqual(length["standard_deviation"], 0.0)
+
+    def test_batch_recipe_records_seed_and_reports_ineligible_files(self):
+        from dataclasses import replace
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            (directory / "a.swc").write_text(Y_MORPHOLOGY)
+            (directory / "b.swc").write_text("1 7 0 0 0 1 -1\n2 7 1 0 0 1 1")
+            run = self.run_cli("edit", "--directory", name, "--files", "b.swc,a.swc",
+                               "--who", "all_terminal", "--action", "branch",
+                               "--amount", "20", expected_status=1)
+            self.assertIn("b.swc", run.stderr)
+            output = directory / "downloads/files/a_new.swc"
+            written = output.read_text()
+            seed = int(next(row.split()[-1] for row in written.splitlines()
+                            if row.startswith("# seed:")))
+            request = RemodelRequest("a.swc", "all_terminal", "branch", amount=20.0)
+            self.assertEqual(written, remodel_text(Y_MORPHOLOGY, replace(request, seed=seed)).content)
+            self.assertFalse((output.parent / "b_new.swc").exists())
 
     def test_seeded_edit_is_reproducible_valid_and_reanalyzable(self):
         with tempfile.TemporaryDirectory() as directory_name:

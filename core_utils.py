@@ -72,7 +72,7 @@ def parse_edit_args(args: list[str] | None = None):
     """Parse and validate arguments for ``remod_cli.py edit``."""
 
     parser = argparse.ArgumentParser(
-        description="Apply one remodeling operation to an SWC file."
+        description="Apply one remodeling recipe to one or more SWC files."
     )
     parser.add_argument(
         "--directory",
@@ -80,7 +80,9 @@ def parse_edit_args(args: list[str] | None = None):
         type=Path,
         help="Directory containing the SWC file",
     )
-    parser.add_argument("--file-name", required=True, help="Relative SWC file name")
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--file-name", help="One relative SWC file name")
+    inputs.add_argument("--files", help="Comma-separated relative SWC file names for a cohort")
     parser.add_argument(
         "--output",
         type=Path,
@@ -154,12 +156,14 @@ def parse_edit_args(args: list[str] | None = None):
 
     if not options.directory.is_dir():
         parser.error(f"{options.directory} is not a directory")
-    file_name = Path(options.file_name)
-    if file_name.name != options.file_name or file_name.suffix.lower() != ".swc":
-        parser.error("--file-name must be a relative SWC file name")
-    source = options.directory / options.file_name
-    if not source.is_file():
-        parser.error(f"{source} is not a file")
+    if options.file_name is not None:
+        file_name = Path(options.file_name)
+        if file_name.name != options.file_name or file_name.suffix.lower() != ".swc":
+            parser.error("--file-name must be a relative SWC file name")
+        if not (options.directory / file_name).is_file():
+            parser.error(f"{options.directory / file_name} is not a file")
+    if options.files is not None and options.output is not None:
+        parser.error("--output names one file; use --file-name for an explicit destination")
     if options.output is not None and options.output.suffix.lower() != ".swc":
         parser.error("--output must have an .swc extension")
 

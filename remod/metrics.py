@@ -27,11 +27,18 @@ from math import frexp, fsum, hypot, isfinite, ldexp, pi
 from numbers import Real
 from typing import Iterable, Sequence, cast
 
-from .model import MAX_NODES, Morphology, Node, _bounded, _plain_text
+from .model import MAX_NODES, Morphology, Node, _bounded, _plain_text, proximal_cable_radius
 
 
 _MAX_RADIAL_SHELLS = 10_000
 _MAX_RADIAL_WORK = 200_000
+
+
+def _finite_sum(values: Iterable[float], label: str) -> float:
+    try:
+        return fsum(values)
+    except OverflowError as exc:
+        raise ValueError(f"{label} exceeds finite numeric range") from exc
 
 
 def _finite_product(factors: Sequence[float], label: str) -> float:
@@ -77,9 +84,8 @@ def _edge_length(parent: Node, child: Node) -> float:
     return length
 
 
-def _frustum_geometry(parent: Node, child: Node, length: float) -> tuple[float, float]:
-    r0 = float(parent.radius)
-    r1 = float(child.radius)
+def _frustum_geometry(r0: float, r1: float, length: float) -> tuple[float, float]:
+    """Lateral area and volume for a cable with linearly interpolated radius."""
     radius_scale = max(r0, r1)
     q0 = r0 / radius_scale
     q1 = r1 / radius_scale
@@ -87,12 +93,12 @@ def _frustum_geometry(parent: Node, child: Node, length: float) -> tuple[float, 
 
     lateral_area = _finite_product(
         (pi, radius_scale, q0 + q1, slant),
-        f"edge {parent.id}->{child.id} lateral area",
+        "edge lateral area",
     )
     radius_polynomial = fsum((q0 * q0, q0 * q1, q1 * q1))
     volume = _finite_product(
         (pi / 3.0, length, radius_scale, radius_scale, radius_polynomial),
-        f"edge {parent.id}->{child.id} volume",
+        "edge volume",
     )
     return lateral_area, volume
 
@@ -282,11 +288,11 @@ def _sphere_parameters(
 def _candidate_shell_indices(
     start: Sequence[Fraction],
     end: Sequence[Fraction],
-    bounds: Sequence[float],
+    squared_bounds: Sequence[Fraction],
 ) -> range:
     """Return the exact contiguous shell range reachable by a segment."""
 
-    if not bounds:
+    if not squared_bounds:
         return range(0)
     vector = tuple(b - a for a, b in zip(start, end))
     squared_length = sum((value * value for value in vector), Fraction())
@@ -310,12 +316,8 @@ def _candidate_shell_indices(
         )
     maximum_squared = max(start_squared, end_squared)
 
-    def radius_squared(value: float) -> Fraction:
-        radius = Fraction.from_float(float(value))
-        return radius * radius
-
-    first = bisect_left(bounds, minimum_squared, key=radius_squared)
-    last = bisect_right(bounds, maximum_squared, key=radius_squared)
+    first = bisect_left(squared_bounds, minimum_squared)
+    last = bisect_right(squared_bounds, maximum_squared)
     return range(first, last)
 
 
@@ -374,6 +376,7 @@ def _radial_profile(
                 f"radial analysis requires more than {_MAX_RADIAL_SHELLS} shells"
             )
     shell_count = len(bounds)
+    squared_bounds = [Fraction.from_float(bound) ** 2 for bound in bounds]
 
     # Budget before solving contacts or allocating interval contributions. Each
     # candidate has at most two roots and three new intervals. Large rational
@@ -381,7 +384,7 @@ def _radial_profile(
     ranges = []
     work = 0
     for _, start, end in prepared:
-        indices = _candidate_shell_indices(start, end, bounds)
+        indices = _candidate_shell_indices(start, end, squared_bounds)
         bits = max(
             max(abs(value.numerator).bit_length(), value.denominator.bit_length())
             for value in (*start, *end)
@@ -425,11 +428,7 @@ def _radial_profile(
                 (coordinate * coordinate for coordinate in midpoint), Fraction()
             )
             shell_index = min(
-                bisect_right(
-                    bounds,
-                    midpoint_squared,
-                    key=lambda value: Fraction.from_float(value) ** 2,
-                ),
+                bisect_right(squared_bounds, midpoint_squared),
                 shell_count - 1,
             )
             contribution = edge_length * (right - left)
@@ -501,7 +500,8 @@ def analyze(
         if not selected:
             continue
 
-        lateral_area, volume = _frustum_geometry(parent, child, length)
+        r0 = proximal_cable_radius(parent.kind, child.kind, parent.radius, child.radius)
+        lateral_area, volume = _frustum_geometry(r0, child.radius, length)
         branch_id = node_to_branch.get(child.id)
         if branch_id is not None:
             branch_length_terms[branch_id].append(length)
@@ -518,11 +518,11 @@ def analyze(
             }
         )
 
-    total_length = fsum(float(edge["length"]) for edge in selected_edges)
-    total_lateral_area = fsum(
-        float(edge["lateral_area"]) for edge in selected_edges
+    total_length = _finite_sum((float(edge["length"]) for edge in selected_edges), "total length")
+    total_lateral_area = _finite_sum(
+        (float(edge["lateral_area"]) for edge in selected_edges), "total lateral area"
     )
-    total_volume = fsum(float(edge["volume"]) for edge in selected_edges)
+    total_volume = _finite_sum((float(edge["volume"]) for edge in selected_edges), "total volume")
     if not all(
         isfinite(value)
         for value in (total_length, total_lateral_area, total_volume)
@@ -533,7 +533,7 @@ def analyze(
         node.id for node in morph.nodes if not morph.children(node.id)
     ]
     result: dict[str, object] = {
-        "schema": "remod.metrics.v1",
+        "schema": "remod.metrics.v2",
         "morphology_digest": morph.digest,
         "assumptions": {
             "edge_selection": {
@@ -545,7 +545,7 @@ def analyze(
                 "maximal non-soma paths bounded by the root, soma, forks, and leaves; "
                 "kind changes do not split branches"
             ),
-            "radius_interpolation": "linear between edge endpoint radii",
+            "radius_interpolation": "linear between endpoint radii, constant neurite radius at a soma attachment",
             "lateral_area_model": (
                 "edgewise conical-frustum lateral area; end caps omitted; "
                 "branch-junction overlap not corrected"

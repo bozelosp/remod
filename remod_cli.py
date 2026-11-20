@@ -11,7 +11,6 @@ from file_io import write_json, write_swc
 from remod.cli import _read_text
 from json_stats import compute_statistics, summarize_statistics
 from remod_engine import RemodelRequest, remodel_text, validate_file_name
-from swc_parser import parse_swc_file
 
 
 def _file_names(value: str) -> list[str]:
@@ -53,12 +52,31 @@ def analyze_main(argv: list[str] | None = None) -> int:
 
 
 def edit_main(argv: list[str] | None = None) -> int:
-    """Apply one validated remodeling operation to an SWC file."""
+    """Apply the same remodeling recipe independently to each source."""
 
     options = parse_edit_args(argv)
-    _file_names(options.file_name)
+    if options.file_name is not None:
+        validate_file_name(options.file_name)
+        _edit_file(options, options.file_name)
+        return 0
+
+    names = _file_names(options.files)
+    if len({Path(name).stem for name in names}) != len(names):
+        raise ValueError("cohort input names resolve to the same output stem")
+    failed = 0
+    for name in names:
+        try:
+            _edit_file(options, name)
+        except (ValueError, OSError) as exc:
+            print(f"error editing {name}: {exc}", file=sys.stderr)
+            failed += 1
+    print(f"Edited {len(names) - failed} of {len(names)} SWC files.")
+    return int(failed != 0)
+
+
+def _edit_file(options, name: str) -> None:
     directory = Path(options.directory)
-    source_path = directory / options.file_name
+    source_path = directory / name
     if options.output is None:
         output_path = (
             directory
@@ -78,7 +96,7 @@ def edit_main(argv: list[str] | None = None) -> int:
         )
 
     request = RemodelRequest(
-        file_name=options.file_name,
+        file_name=name,
         who=options.who,
         action=options.action,
         random_ratio=options.random_ratio,
@@ -97,12 +115,8 @@ def edit_main(argv: list[str] | None = None) -> int:
         overwrite=options.force,
     )
 
-    # Reparse the exact file written to disk so formatting and serialization
-    # failures are caught before the command reports success.
-    parse_swc_file(output_path)
-    print(f"Edited {Path(options.file_name).name}: {list(result.targets)}")
+    print(f"Edited {name}: {list(result.targets)}")
     print(output_path)
-    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

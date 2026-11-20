@@ -69,6 +69,11 @@ class Node:
     parent: int
 
 
+def proximal_cable_radius(parent_kind: int, child_kind: int, parent_radius: float, child_radius: float) -> float:
+    """A soma attachment provides a position but no proximal neurite radius."""
+    return child_radius if parent_kind == 1 and child_kind != 1 else parent_radius
+
+
 @dataclass(frozen=True, slots=True)
 class Branch:
     """A maximal neurite edge path beginning at ``proximal``.

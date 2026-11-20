@@ -46,6 +46,24 @@ used by Studio analysis; Matplotlib is used for offline plots. The complete
 dependency set is pinned and hash-verified in `requirements.lock`;
 `requirements.txt` declares the two direct dependencies, not a reproducible install.
 
+### Measure and edit a cohort
+
+Use the same selector and recipe for each file, then analyze the exported
+SWCs with the original shell step. The two analyses write separate
+`downloads/statistics/results.json` and `summary.json` under their input
+directories. Compare matching cells by filename and use the per-metric
+sample counts when comparing cohort means.
+
+```console
+python remod_cli.py analyze swc_files 0-2.CNG.swc,0-2a.CNG.swc --sholl-step 20
+python remod_cli.py edit --directory swc_files --files 0-2.CNG.swc,0-2a.CNG.swc --who all_terminal --action shrink --amount 10
+python remod_cli.py analyze swc_files/downloads/files 0-2.CNG_new.swc,0-2a.CNG_new.swc --sholl-step 20
+```
+
+Each successful edit writes one SWC. A failed file is named in the CLI
+output and the command returns a nonzero status. A supplied seed is reused
+for each file. Otherwise each stochastic edit records its own seed in the SWC.
+
 ## Minimal kernel
 
 | Module | Purpose |
@@ -112,16 +130,21 @@ workflow; shell redirection does not inherit that guarantee.
 
 ## Scientific contracts
 
-These interfaces intentionally expose different scientific models. A Studio
-report must not be silently substituted with a kernel report:
+Both commands use one cable geometry model. Neurite radii taper linearly
+between samples. At a soma attachment, the first neurite supplies the cable
+radius. Both commands count topological branches independently of changes in
+compartment label. The full analysis also reports compartment-specific segments.
 
 | Convention | Studio (`remod_ui.py`, `remod_cli.py`) | Kernel (`python -m remod`) |
 | --- | --- | --- |
-| Area / volume | Distal-radius open cylinders | Linearly tapered conical frusta |
 | Reporting segments | Split at topology and compartment changes | Maximal topological branches |
 | Edited sample IDs | Deterministically renumbered | Preserved |
 | Generated geometry | Explicit seeded empirical dendritic growth | Caller-supplied grafts only |
 | Radial analysis | Labeled soma/root origin, default step 20 native units | Explicit origin and step required |
+
+Full-analysis JSON identifies the convention as `remod.morphometry.v2`, and
+kernel JSON as `remod.metrics.v2`. Reanalyze source SWCs with the same
+version before combining measurements.
 
 Both use strict bounded SWC validation, the same exact-contact radial solver,
 finite results, 17-digit SWC serialization, and verified atomic CLI file writes.

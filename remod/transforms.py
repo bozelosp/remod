@@ -7,7 +7,7 @@ from fractions import Fraction
 from math import dist, fsum, isfinite, ulp
 from numbers import Real
 
-from .model import MAX_NODES, Morphology, Node, _bounded
+from .model import MAX_NODES, Morphology, Node, _bounded, proximal_cable_radius
 
 _ChildSpec = tuple[int, tuple[float, float, float], float]
 
@@ -97,7 +97,9 @@ def _interpolate_cut(
             _translated_coordinate(start, delta, "trim interpolation")
         )
     point = tuple(point_components)
-    radius = anchor.radius + step * (other.radius - anchor.radius)
+    r0 = proximal_cable_radius(proximal.kind, distal.kind, proximal.radius, distal.radius)
+    start, end = (r0, distal.radius) if anchor is proximal else (distal.radius, r0)
+    radius = start + step * (end - start)
     if (
         not all(isfinite(value) for value in point)
         or not isfinite(radius)

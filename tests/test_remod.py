@@ -127,16 +127,16 @@ class ModelTests(unittest.TestCase):
 
 class MetricTests(unittest.TestCase):
     def test_frustum_geometry_has_an_analytic_value(self) -> None:
-        morphology = parse_swc("1 1 0 0 0 2 -1\n2 3 4 0 0 1 1\n")
+        morphology = parse_swc("1 3 0 0 0 2 -1\n2 3 4 0 0 1 1\n")
         geometry = analyze(morphology)["geometry"]
         self.assertEqual(geometry["total_length"], 4.0)
         close(self, geometry["total_lateral_area"], 3 * pi * sqrt(17))
         close(self, geometry["total_volume"], 28 * pi / 3)
 
     def test_linear_subdivision_preserves_all_geometry(self) -> None:
-        coarse = parse_swc("1 1 0 0 0 2 -1\n3 3 4 0 0 1 1\n")
+        coarse = parse_swc("1 3 0 0 0 2 -1\n3 3 4 0 0 1 1\n")
         refined = parse_swc(
-            "1 1 0 0 0 2 -1\n2 3 1 0 0 1.75 1\n3 3 4 0 0 1 2\n"
+            "1 3 0 0 0 2 -1\n2 3 1 0 0 1.75 1\n3 3 4 0 0 1 2\n"
         )
         a = analyze(coarse)["geometry"]
         b = analyze(refined)["geometry"]
@@ -508,7 +508,7 @@ class CliTests(unittest.TestCase):
             with redirect_stdout(analysis_stdout):
                 self.assertEqual(main(["analyze", str(source_path)]), 0)
             self.assertEqual(
-                json.loads(analysis_stdout.getvalue())["schema"], "remod.metrics.v1"
+                json.loads(analysis_stdout.getvalue())["schema"], "remod.metrics.v2"
             )
 
             receipt_stdout = StringIO()
