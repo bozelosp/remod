@@ -126,9 +126,11 @@ a dendrite-specific, Sholl, or radial measurement is unavailable are excluded
 from that metric's mean and sample count, not inserted as zeros. This permits
 mixed real-world cohorts without silently depressing soma-dependent results.
 A mean or maximum over an empty region is undefined and is excluded from
-its cohort sample count. Regional totals and counts retain meaningful zeros
-in eligible cells. Cohort summaries omit radial distributions if shell steps
-differ and report this in `radial_bins_comparable`. Reanalyze older SWCs
+its cohort sample count. Cable totals exclude cells without measurable arbor
+geometry. Regional totals and counts retain meaningful zeros in eligible cells,
+including cohorts with no cable in the chosen region. Cohort summaries omit
+radial distributions if shell steps differ anywhere in the comparison and
+report this in `radial_bins_comparable`. Reanalyze older SWCs
 with the same measurement schema before pooling area, volume, or taper.
 
 For each requested sphere radius, intersection counts are calculated from the
@@ -163,8 +165,11 @@ Operations act on segment identifiers. Fixed selectors address all or regional
 segments; terminal selectors address terminal segments only. Random selectors
 sample terminal segments uniformly without replacement. The requested count
 is the nearest integer to `number of eligible segments * ratio`, with half
-values rounded upward. A seed makes random selection and generated geometry
-repeatable.
+values rounded upward. In recipe `remod.edit.v2`, selection consumes the first
+draws from the seeded generator and growth continues from that position.
+The same input, options, recipe revision, and seed reproduce the edit.
+Nested extensions follow parent-before-child order, so the soma-distance
+check uses each target’s final attachment.
 
 An action amount in `percent` is relative to the original length of each target
 segment. An amount in `units` is an absolute centerline distance in native SWC
@@ -191,9 +196,12 @@ coordinates applied to each target.
 The browser interface previews the exact serialized and reanalyzed result
 without mutating the active morphology. Applying promotes that same artifact;
 it does not repeat random selection or geometry generation. An applied edit
-retains its exact prior state for undo. Capacity failures cannot consume an undo
-slot or partially replace a workspace analysis. Every stochastic request records an explicit seed. Reusing it with the
-same input and options reproduces the selection and generated coordinates.
+retains its exact prior state and filename for undo. Imported files receive a
+distinct name when an undo entry already holds the requested filename.
+An edit that exceeds capacity preserves the current file and its undo history.
+Changing shell width refreshes the analyzed cells together and retries files
+that exceeded the previous radial capacity. If the server evicts an analysis,
+the open tab supplies its SWC text again to complete the cohort comparison.
 
 Extension and branching divide the requested distance into steps drawn from
 `length_distribution.txt`; the final step is truncated when necessary so the

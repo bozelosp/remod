@@ -67,7 +67,12 @@ function element(tag, className, text) {
 }
 function uniqueFileName(name, pending = [], excludeId = null) {
   safeFileName(name);
-  const occupied = new Set([...state.files.filter((file) => file.id !== excludeId), ...pending].map((file) => file.name.toLowerCase()));
+  const occupied = new Set();
+  for (const file of [...state.files, ...pending]) {
+    if (file.id === excludeId) continue;
+    occupied.add(file.name.toLowerCase());
+    for (const prior of file.history) occupied.add(prior.name.toLowerCase());
+  }
   if (!occupied.has(name.toLowerCase())) return name;
   const stem = name.replace(/\.swc$/i, ""); let index = 2;
   while (occupied.has(fitFileName(stem, ` (${index}).swc`).toLowerCase())) index += 1;
@@ -139,15 +144,22 @@ function metricInfo(key) {
 
 async function api(path, options = {}) {
   if (!path.startsWith("/api/")) throw new Error("Only local API paths are supported");
+  const body = options.records
+    ? new Blob(options.records.map((record) => JSON.stringify(record) + "\n"))
+    : options.body ? JSON.stringify(options.body) : undefined;
   const response = await fetch(path, {
     method: options.method || "GET",
-    headers: options.body ? { "content-type": "application/json", "X-Remod-Request": "1" } : {},
+    headers: body ? { "content-type": options.records ? "application/x-ndjson" : "application/json", "X-Remod-Request": "1" } : {},
     credentials: "omit", redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body,
   });
   const type = response.headers.get("content-type") || "";
   const data = type.includes("json") ? await response.json() : await response.text();
-  if (!response.ok) throw new Error(data.error || data || `Request failed (${response.status})`);
+  if (!response.ok) {
+    const error = new Error(data.error || data || `Request failed (${response.status})`);
+    error.code = data.code;
+    throw error;
+  }
   return data;
 }
 
@@ -158,7 +170,7 @@ function edgeSignature(morphology, proximal, distal) {
 }
 
 function prepareMorphology(payload) {
-  if (payload.schema !== 3) throw new Error("Unsupported morphology geometry schema");
+  if (payload.schema !== 4) throw new Error("Studio versions differ. Restart the server and reload this page.");
   const rows = payload.samples; const count = rows.length;
   const ids = new Float64Array(count), types = new Float64Array(count), coords = new Float64Array(count * 3), radii = new Float64Array(count), parents = new Float64Array(count), segmentIds = new Float64Array(count);
   const byId = new Map();
@@ -187,6 +199,9 @@ function prepareMorphology(payload) {
 }
 
 function analysisFromResponse(result) {
+  if (result.statistics?.measurement_schema !== "remod.morphometry.v2") {
+    throw new Error("Measurement versions differ. Restart the server and reload this page.");
+  }
   return { morphology: prepareMorphology(result.morphology), statistics: result.statistics };
 }
 
@@ -228,7 +243,7 @@ async function loadExample() {
 }
 
 function setBusy(busy, label = "Local session") {
-  state.busy = busy; const status = $("#workspaceStatus"); status.classList.toggle("busy", busy); status.classList.remove("error"); status.lastChild.textContent = busy ? label : "Local session";
+  state.busy = busy; updateComparisonExports(); const status = $("#workspaceStatus"); status.classList.toggle("busy", busy); status.classList.remove("error"); status.lastChild.textContent = busy ? label : "Local session";
   $("#canvasLoading").classList.toggle("hidden", !busy || !state.files.length); ["#previewEdit", "#addFiles", "#chooseFiles", "#loadExample", "#railAdd", "#railExample", "#compareAddFiles", "#discardPreview", "#confirmEdit"].forEach((selector) => { $(selector).disabled = busy; });
   $("#shollStep").disabled = busy; const hasHistory = Boolean(activeFile()?.history.length); $("#undoEdit").disabled = busy || !hasHistory; $("#undoHistory").disabled = busy || !hasHistory; renderFileList(); renderAssignments(); if (!busy) validateRemodelForm(false);
 }
@@ -249,7 +264,7 @@ function checkWorkspaceCapacity(replacements = new Map(), preview = state.previe
 
 function assignAnalysis(file, prepared) {
   checkWorkspaceCapacity(new Map([[file, prepared]]));
-  Object.assign(file, prepared, { status: "ready", error: null });
+  Object.assign(file, prepared, { status: "ready", error: null, retryRadial: false });
 }
 
 async function analyzeFiles(files = state.files, { atomic = false } = {}) {
@@ -270,7 +285,8 @@ async function analyzeFiles(files = state.files, { atomic = false } = {}) {
         if (atomic) { checkWorkspaceCapacity(new Map([...staged, [file, prepared]])); staged.push([file, prepared]); } else assignAnalysis(file, prepared);
       } catch (error) {
         if (generation !== state.analysisGeneration) return;
-        if (!atomic) { file.status = "error"; file.error = error.message; } errors.push(`${file.name}: ${error.message}`);
+        if (!atomic) { file.status = "error"; file.error = error.message; file.retryRadial = error.code === "radial_capacity"; }
+        errors.push(`${file.name}: ${error.message}`);
       }
       completed += 1; $("#canvasLoading b").textContent = `Analyzing morphology ${completed} of ${pending.length}`; renderFileList();
     }
@@ -292,10 +308,22 @@ async function analyzeFiles(files = state.files, { atomic = false } = {}) {
 
 async function refreshGroups() {
   const generation = ++state.groupGeneration;
+  state.groups = {};
+  renderComparison();
   const ready = state.files.filter((file) => file.analysisId && file.analysisStep === currentStep());
-  if (!ready.length) { state.groups = {}; renderComparison(); return; }
+  if (!ready.length) return;
+  const members = ready.map((file) => ({ name: file.name, group: file.group, analysis_id: file.analysisId }));
   try {
-    const result = await api("/api/groups", { method: "POST", body: { files: ready.map((file) => ({ name: file.name, group: file.group, analysis_id: file.analysisId })) } });
+    let result;
+    try {
+      result = await api("/api/groups", { method: "POST", body: { files: members } });
+    } catch (error) {
+      if (generation !== state.groupGeneration) return;
+      if (error.code !== "missing_analyses") throw error;
+      // Include every source: more IDs can be evicted during recovery.
+      const records = members.map((member, i) => ({ ...member, sholl_step: ready[i].analysisStep, content: ready[i].content }));
+      result = await api("/api/groups", { method: "POST", records });
+    }
     if (generation !== state.groupGeneration) return; state.groups = result.groups; renderComparison(); updateCounts();
   } catch (error) {
     if (generation !== state.groupGeneration) return; state.groups = {}; renderComparison(); updateCounts(); showToast(error.message, true);
@@ -348,14 +376,31 @@ async function toggleGroup(file) { if (state.busy) return; file.group = file.gro
 function renderActive() {
   const file = activeFile(); if (!file) return;
   $("#activeName").textContent = file.name; $("#activeLabel").textContent = `${groupName(file.group)} · active morphology`;
+  for (const id of ["downloadJson", "downloadMetricsCsv", "downloadShollCsv", "downloadBranchCsv", "historyDownloadJson", "historyDownloadCsv"]) {
+    $("#" + id).disabled = !file.analysis;
+  }
+  $("#undoEdit").disabled = $("#undoHistory").disabled = state.busy || file.history.length === 0;
+  $("#historyCount").textContent = file.history.length;
   if (!file.analysis) {
-    $("#activeMeta").textContent = file.error || "Awaiting analysis"; $("#quickMetrics").replaceChildren(); $("#statCards").replaceChildren(); $("#analysisTime").textContent = ""; renderHistory(); markViewerDirty(); return;
+    $("#activeMeta").textContent = file.error || "Awaiting analysis";
+    for (const id of ["quickMetrics", "statCards", "topologySummary", "metricsTable", "analysisWarnings", "segmentSummary", "analysisTime", "shollTitle", "shollCaption", "branchTitle"]) {
+      $("#" + id).replaceChildren();
+    }
+    for (const kind of ["sholl", "branch"]) {
+      const canvas = $("#" + kind + "Canvas");
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      state.chartHits[kind] = [];
+      $("#" + kind + "Tooltip").classList.add("hidden");
+    }
+    $("#analysisWarnings").classList.add("hidden");
+    $("#segmentPopover").classList.add("hidden");
+    renderSelection(); renderRemodelGuidance(); renderPreview(); renderHistory(); drawMorphology();
+    return;
   }
   const bounds = file.analysis.morphology.bounds; const span = bounds.max.map((value, index) => value - bounds.min[index]);
   const origin = file.analysis.morphology.root.is_soma ? "soma-rooted" : `rooted at SWC type ${file.analysis.morphology.root.type}`;
   $("#activeMeta").textContent = `${span.map((value) => formatNumber(value, 0)).join(" × ")} native-unit bounding box · ${file.analysis.morphology.spatialDimension}D · ${origin}`;
   $("#analysisTime").textContent = file.cached ? `cache · ${formatNumber(file.elapsed, 1)} ms` : `${formatNumber(file.elapsed, 1)} ms`;
-  $("#undoEdit").disabled = file.history.length === 0; $("#undoHistory").disabled = file.history.length === 0; $("#historyCount").textContent = file.history.length;
   renderAnalysisWarnings(file); renderQuickMetrics(file); renderStatCards(file.analysis.statistics); renderTopology(file); renderMetricsTable(); renderRemodelGuidance(); validateRemodelForm(false); renderSelection(); renderHistory(); renderPreview(); drawActiveAnalysis(); updateDisplayBounds(); markViewerDirty();
 }
 
@@ -609,8 +654,22 @@ function updateComparisonNotice(metric, a, b) {
   }
   const notice = $("#compareNotice"); notice.textContent = notes.join(" "); notice.classList.toggle("hidden", !notes.length);
 }
+function comparisonReady() {
+  return Boolean(!state.busy && state.groups.A && state.groups.B);
+}
+function updateComparisonExports() {
+  $("#downloadComparison").disabled = $("#downloadComparisonCsv").disabled = !comparisonReady();
+}
+function comparisonBin(summary, metric, bin) {
+  const item = summary.distribution_metrics[metric]?.[bin];
+  if (item) return item;
+  const eligible = summary.distribution_sample_counts[metric] || 0;
+  if (zeroFillDistribution(metric) && eligible) return { mean: 0, standard_deviation: 0, sample_count: eligible };
+  return null;
+}
 function renderComparison() {
-  const a = state.groups.A, b = state.groups.B, ready = a && b; $("#compareEmpty").classList.toggle("hidden", Boolean(ready)); $("#compareContent").classList.toggle("hidden", !ready); $("#legendA").textContent = groupName("A"); $("#legendB").textContent = groupName("B"); if (!ready) return;
+  updateComparisonExports();
+  const a = state.groups.A, b = state.groups.B, ready = a && b; $("#compareEmpty").classList.toggle("hidden", Boolean(ready)); $("#compareContent").classList.toggle("hidden", !ready); $("#legendA").textContent = groupName("A"); $("#legendB").textContent = groupName("B"); if (!ready) { $("#compareTitle").textContent = "Cohort comparison"; $("#compareSubtitle").textContent = ""; return; }
   $("#compareTitle").textContent = `${groupName("A")} vs ${groupName("B")}`; $("#compareSubtitle").textContent = `Descriptive mean ± population SD · n=${a.file_count} and n=${b.file_count}`;
   updateComparisonNotice($("#comparisonMetric").value, a, b);
   const cards = $("#compareCards"); cards.replaceChildren();
@@ -631,7 +690,15 @@ function renderComparisonTable() {
 function comparisonCsvContent() {
   const a = state.groups.A, b = state.groups.B; if (!a || !b) return ""; const rows = [["metric_key", "measurement", "unit", "cohort_a_mean", "cohort_a_population_sd", "cohort_a_n", "cohort_b_mean", "cohort_b_population_sd", "cohort_b_n", "absolute_difference"]];
   COMPARISON_SCALAR_KEYS.forEach((key) => { const av = scalar(a, key), bv = scalar(b, key); if (!av || !bv) return; const info = metricInfo(key); rows.push([key, info.label, info.unit, av.mean, av.standard_deviation, av.sample_count, bv.mean, bv.standard_deviation, bv.sample_count, bv.mean - av.mean]); });
-  const metric = $("#comparisonMetric").value, adata = a.distribution_metrics[metric] || {}, bdata = b.distribution_metrics[metric] || {}, zeroFill = zeroFillDistribution(metric); rows.push([], ["distribution_metric", metric], ["bin", "cohort_a_mean", "cohort_a_population_sd", "cohort_a_n", "cohort_b_mean", "cohort_b_population_sd", "cohort_b_n"]); const keys = [...new Set([...Object.keys(adata), ...Object.keys(bdata)])].sort((x, y) => Number(x) - Number(y)); const cells = (data, key) => { const item = data[key], first = Object.values(data)[0], eligible = first?.sample_count || 0; return item ? [item.mean, item.standard_deviation, item.sample_count] : zeroFill && eligible ? [0, 0, eligible] : ["", "", ""]; }; keys.forEach((key) => rows.push([key, ...cells(adata, key), ...cells(bdata, key)])); return csv(rows);
+  const metric = $("#comparisonMetric").value;
+  rows.push([], ["distribution_metric", metric], ["bin", "cohort_a_mean", "cohort_a_population_sd", "cohort_a_n", "cohort_b_mean", "cohort_b_population_sd", "cohort_b_n"]);
+  const keys = [...new Set([a, b].flatMap((summary) => Object.keys(summary.distribution_metrics[metric] || {})))].sort((x, y) => Number(x) - Number(y));
+  const cells = (summary, key) => {
+    const item = comparisonBin(summary, metric, key);
+    return item ? [item.mean, item.standard_deviation, item.sample_count] : ["", "", ""];
+  };
+  keys.forEach((key) => rows.push([key, ...cells(a, key), ...cells(b, key)]));
+  return csv(rows);
 }
 
 function fitCanvas(canvas) {
@@ -676,10 +743,14 @@ function comparisonMetricInfo(metric) {
   const info = metricInfo(metric); const isSholl = metric.startsWith("sholl_") || metric.startsWith("radial_"); return { ...info, xTitle: isSholl ? "Radial distance (native units)" : "Centrifugal branch order", yTitle: info.unit === "count" ? `${info.label.split(" · ").pop()} (count)` : `${info.label.split(" · ").pop()} (${info.unit})` };
 }
 function drawComparisonChart() {
-  const a = state.groups.A, b = state.groups.B; if (!a || !b || state.view !== "compare") return; const metric = $("#comparisonMetric").value, adata = a.distribution_metrics[metric] || {}, bdata = b.distribution_metrics[metric] || {}, zeroFill = zeroFillDistribution(metric); const keys = [...new Set([...Object.keys(adata), ...Object.keys(bdata)])].sort((x, y) => Number(x) - Number(y)); const frame = chartFrame($("#comparisonCanvas")); const info = comparisonMetricInfo(metric); $("#comparisonChartTitle").textContent = info.label;
+  const a = state.groups.A, b = state.groups.B; if (!a || !b || state.view !== "compare") return; const metric = $("#comparisonMetric").value, adata = a.distribution_metrics[metric] || {}, bdata = b.distribution_metrics[metric] || {}; const keys = [...new Set([...Object.keys(adata), ...Object.keys(bdata)])].sort((x, y) => Number(x) - Number(y)); const frame = chartFrame($("#comparisonCanvas")); const info = comparisonMetricInfo(metric); $("#comparisonChartTitle").textContent = info.label;
   updateComparisonNotice(metric, a, b);
   if (!keys.length) { drawEmptyChart(frame, "No observations for this comparison profile"); state.chartHits.comparison = []; return; }
-  const seriesFor = (data) => { const first = Object.values(data)[0], eligible = first?.sample_count || 0; return keys.map((bin) => { const item = data[bin], fill = zeroFill && eligible > 0; return { bin, value: item ? numeric(item.mean) : fill ? 0 : null, mean: item?.mean ?? (fill ? 0 : null), sd: item?.standard_deviation ?? (fill ? 0 : null), n: item?.sample_count ?? (fill ? eligible : null) }; }); }; const aseries = seriesFor(adata), bseries = seriesFor(bdata); state.comparisonSeries = { keys, A: aseries, B: bseries, metric }; const observed = [...aseries, ...bseries].filter((item) => item.value !== null).map((item) => item.value + numeric(item.sd)); const maxValue = niceMaximum(Math.max(...observed, 1)); drawChartAxes(frame, keys, maxValue, info.xTitle, info.yTitle);
+  const seriesFor = (summary) => keys.map((bin) => {
+    const item = comparisonBin(summary, metric, bin);
+    return { bin, value: item?.mean ?? null, mean: item?.mean ?? null, sd: item?.standard_deviation ?? null, n: item?.sample_count ?? null };
+  });
+  const aseries = seriesFor(a), bseries = seriesFor(b); state.comparisonSeries = { keys, A: aseries, B: bseries, metric }; const observed = [...aseries, ...bseries].filter((item) => item.value !== null).map((item) => item.value + numeric(item.sd)); const maxValue = niceMaximum(Math.max(...observed, 1)); drawChartAxes(frame, keys, maxValue, info.xTitle, info.yTitle);
   const { ctx, left, right, top, bottom, dpr } = frame; const xAt = (index) => keys.length === 1 ? (left + right) / 2 : left + (right - left) * index / Math.max(1, keys.length - 1); const yAt = (value) => bottom - (bottom - top) * value / maxValue;
   [[aseries, "#188c76"], [bseries, "#a15bc0"]].forEach(([series, color]) => { ctx.strokeStyle = color; ctx.globalAlpha = .4; ctx.lineWidth = dpr; series.forEach((item, index) => { if (item.value === null || !item.sd) return; const x = xAt(index), high = yAt(Math.min(maxValue, item.value + item.sd)), low = yAt(Math.max(0, item.value - item.sd)); ctx.beginPath(); ctx.moveTo(x, high); ctx.lineTo(x, low); ctx.moveTo(x - 3 * dpr, high); ctx.lineTo(x + 3 * dpr, high); ctx.moveTo(x - 3 * dpr, low); ctx.lineTo(x + 3 * dpr, low); ctx.stroke(); }); ctx.globalAlpha = 1; });
   state.chartHits.comparison = [...drawLineSeries(frame, aseries, maxValue, "#188c76", groupName("A")), ...drawLineSeries(frame, bseries, maxValue, "#a15bc0", groupName("B"))];
@@ -764,24 +835,31 @@ function selectAt(event) {
   if (!additive) { state.selectedSegments.clear(); state.selectedSegments.add(segment); } else if (state.selectedSegments.has(segment)) state.selectedSegments.delete(segment); else state.selectedSegments.add(segment); renderSelection(); setWorkflowStage("select");
 }
 
+async function changeShollStep() {
+  const generation = ++state.shollGeneration, requested = currentStep();
+  if (!(requested > 0)) { $("#shollStep").value = String(state.shollStep); showToast("Sholl shell width must be positive", true); return; }
+  if (requested === state.shollStep) return;
+  discardPreview(false);
+  const retry = state.files.filter((file) => !file.analysis && file.retryRadial);
+  const succeeded = await analyzeFiles(state.files.filter((file) => file.analysis), { atomic: true });
+  if (generation !== state.shollGeneration) return;
+  if (!succeeded) $("#shollStep").value = String(state.shollStep);
+  else if (retry.length) await analyzeFiles(retry);
+}
+
 function bindEvents() {
   const openPicker = () => $("#fileInput").click(); ["#chooseFiles", "#addFiles", "#railAdd", "#compareAddFiles"].forEach((selector) => $(selector).addEventListener("click", openPicker)); $("#fileInput").addEventListener("change", async (event) => { await readFiles(event.target.files); event.target.value = ""; }); $("#loadExample").addEventListener("click", loadExample); $("#railExample").addEventListener("click", loadExample);
   const drop = $("#dropZone"); drop.addEventListener("click", (event) => { if (event.target === drop) openPicker(); }); drop.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openPicker(); } }); ["dragenter", "dragover"].forEach((name) => drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.add("dragging"); })); ["dragleave", "drop"].forEach((name) => drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.remove("dragging"); })); drop.addEventListener("drop", (event) => readFiles(event.dataTransfer.files));
   $$(".mode-button").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view))); $$(".inspector-tab").forEach((button) => button.addEventListener("click", () => showInspector(button.dataset.panel))); $$("[data-analysis-view]").forEach((button) => button.addEventListener("click", () => showAnalysis(button.dataset.analysisView)));
   $("#shollMetric").addEventListener("change", drawShollChart); $("#shollRegion").addEventListener("change", drawShollChart); $("#branchMetric").addEventListener("change", drawBranchChart); $("#branchRegion").addEventListener("change", drawBranchChart); $("#metricSearch").addEventListener("input", renderMetricsTable);
-  $("#shollStep").addEventListener("change", async () => {
-    const generation = ++state.shollGeneration, requested = currentStep(); if (!(requested > 0)) { $("#shollStep").value = String(state.shollStep); showToast("Sholl shell width must be positive", true); return; }
-    if (requested === state.shollStep) return; discardPreview(false); const succeeded = await analyzeFiles(state.files.filter((file) => file.analysis), { atomic: true });
-    if (generation !== state.shollGeneration) return;
-    if (!succeeded) $("#shollStep").value = String(state.shollStep);
-  });
+  $("#shollStep").addEventListener("change", changeShollStep);
   $("#who").addEventListener("change", updateRemodelFields); $("#action").addEventListener("change", updateRemodelFields); ["#amount", "#extentUnit", "#radiusChange", "#radiusUnit", "#randomRatio", "#seed"].forEach((selector) => $(selector).addEventListener("input", () => { discardPreview(false); validateRemodelForm(false); })); $("#clearSelection").addEventListener("click", clearSelection); $("#clearViewerSelection").addEventListener("click", clearSelection); $("#remodelForm").addEventListener("submit", generatePreview); $("#discardPreview").addEventListener("click", () => discardPreview(true)); $("#confirmEdit").addEventListener("click", applyPreview); $("#undoEdit").addEventListener("click", undoEdit); $("#undoHistory").addEventListener("click", undoEdit);
   $$("[data-preview-view]").forEach((button) => button.addEventListener("click", () => { state.previewView = button.dataset.previewView; renderPreview(); markViewerDirty(); }));
   $("#toggleRotation").addEventListener("click", () => { state.camera.auto = !state.camera.auto; state.camera.dirty = true; syncRotationButton(); }); $("#fitView").addEventListener("click", fitView); $("#focusSelection").addEventListener("click", focusSelection); $("#viewFront").addEventListener("click", () => setOrientation(0, 0)); $("#viewSide").addEventListener("click", () => setOrientation(Math.PI / 2, 0)); $("#viewTop").addEventListener("click", () => setOrientation(0, Math.PI / 2));
   [["#showBasal", 3], ["#showApical", 4], ["#showAxon", 2], ["#showUnspecified", 6], ["#showGlia", 7], ["#showSoma", 1]].forEach(([selector, type]) => $(selector).addEventListener("change", (event) => { state.visibility[type] = event.target.checked; markViewerDirty(); }));
-  $("#downloadSwc").addEventListener("click", downloadActiveSwc); $("#downloadJson").addEventListener("click", downloadActiveJson); $("#downloadMetricsCsv").addEventListener("click", downloadScalarCsv); $("#downloadShollCsv").addEventListener("click", () => { const file = activeFile(); if (!file) return; const generic = !file.analysis.morphology.root.is_soma || file.analysis.morphology.counts.dendrites === 0, key = generic ? `radial_all_arbor_${$("#shollMetric").value}` : `sholl_${$("#shollRegion").value}_${$("#shollMetric").value}`; download(exportFileName(file.name, `_${key}.csv`), distributionCsv(key), "text/csv"); }); $("#downloadBranchCsv").addEventListener("click", () => { const file = activeFile(), key = branchKey(); if (file) download(exportFileName(file.name, `_${key}.csv`), distributionCsv(key), "text/csv"); });
+  $("#downloadSwc").addEventListener("click", downloadActiveSwc); $("#downloadJson").addEventListener("click", downloadActiveJson); $("#downloadMetricsCsv").addEventListener("click", downloadScalarCsv); $("#downloadShollCsv").addEventListener("click", () => { const file = activeFile(); if (!file?.analysis) return; const generic = !file.analysis.morphology.root.is_soma || file.analysis.morphology.counts.dendrites === 0, key = generic ? `radial_all_arbor_${$("#shollMetric").value}` : `sholl_${$("#shollRegion").value}_${$("#shollMetric").value}`; download(exportFileName(file.name, `_${key}.csv`), distributionCsv(key), "text/csv"); }); $("#downloadBranchCsv").addEventListener("click", () => { const file = activeFile(), key = branchKey(); if (file) download(exportFileName(file.name, `_${key}.csv`), distributionCsv(key), "text/csv"); });
   $("#historyDownloadSwc").addEventListener("click", downloadActiveSwc); $("#historyDownloadJson").addEventListener("click", downloadActiveJson); $("#historyDownloadCsv").addEventListener("click", downloadScalarCsv);
-  $("#downloadComparison").addEventListener("click", () => download("remod-cohort-comparison.json", `${JSON.stringify({ cohort_names: state.groupNames, ...state.groups }, null, 2)}\n`, "application/json")); $("#downloadComparisonCsv").addEventListener("click", () => download("remod-cohort-comparison.csv", comparisonCsvContent(), "text/csv")); $("#comparisonMetric").addEventListener("change", drawComparisonChart);
+  $("#downloadComparison").addEventListener("click", () => comparisonReady() && download("remod-cohort-comparison.json", `${JSON.stringify({ cohort_names: state.groupNames, ...state.groups }, null, 2)}\n`, "application/json")); $("#downloadComparisonCsv").addEventListener("click", () => comparisonReady() && download("remod-cohort-comparison.csv", comparisonCsvContent(), "text/csv")); $("#comparisonMetric").addEventListener("change", drawComparisonChart);
   [["A", "#groupAName"], ["B", "#groupBName"]].forEach(([group, selector]) => $(selector).addEventListener("input", (event) => { state.groupNames[group] = event.target.value.trim() || `Cohort ${group}`; renderActive(); renderAssignments(); renderComparison(); }));
   [["sholl", "#shollCanvas"], ["branch", "#branchCanvas"], ["comparison", "#comparisonCanvas"]].forEach(([kind, selector]) => { $(selector).addEventListener("pointermove", (event) => showChartTooltip(kind, event)); $(selector).addEventListener("pointerleave", () => $(`#${kind}Tooltip`).classList.add("hidden")); });
   const canvas = $("#morphologyCanvas"), wrap = $("#canvasWrap"); let moved = false;

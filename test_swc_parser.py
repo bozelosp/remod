@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -810,7 +811,7 @@ class InMemoryEngineTests(unittest.TestCase):
         analysis = analyze_text(Y_MORPHOLOGY, 1.0)
         morphology = analysis["morphology"]
 
-        self.assertEqual(morphology["schema"], 3)
+        self.assertEqual(morphology["schema"], 4)
         self.assertEqual(
             morphology["sample_columns"],
             ["id", "type", "x", "y", "z", "radius", "parent", "segment"],
@@ -1105,6 +1106,52 @@ class CommandLineIntegrationTests(unittest.TestCase):
 
 
 class SeededSelectionTests(unittest.TestCase):
+    def test_growth_continues_the_selection_stream(self):
+        source = "1 1 0 0 0 1 -1\n2 3 10 0 0 1 1\n3 3 0 10 0 1 1"
+        lengths, weights = parse_length_distribution()
+        for seed in range(32):
+            with self.subTest(seed=seed):
+                rng = random.Random(seed)
+                root, = rng.sample([2, 3], 1)
+                expected_length = min(10, select_length(lengths, weights, rng))
+                result = remodel_text(source, RemodelRequest("cell.swc", "random_all", "extend",
+                                     random_ratio=50, amount=10, extent_unit="units", seed=seed))
+                self.assertEqual(result.targets, (root,))
+                self.assertIn("# recipe: remod.edit.v2", result.comment)
+                tip = (10, 0, 0) if root == 2 else (0, 10, 0)
+                rows = result.parsed.samples
+                parent = next(row[0] for row in rows.values() if tuple(row[2:5]) == tip)
+                child = next(row for row in rows.values() if row[6] == parent)
+                self.assertAlmostEqual(float(np.linalg.norm(np.array(child[2:5]) - tip)), expected_length)
+
+    def test_decimal_growth_stops_at_target_without_a_fourth_step(self):
+        source = "1 1 0 0 0 1 -1\n2 3 10 0 0 1 1\n3 3 0 10 0 1 1"
+        with patch("remodeling_actions._select_length_cumulative", side_effect=[9.475, 0.175, 0.35]) as draw:
+            result = remodel_text(source, RemodelRequest("cell.swc", "manual", "extend",
+                                 manual_segments="2", amount=10, extent_unit="units", seed=143))
+        self.assertEqual(draw.call_count, 3)
+        self.assertEqual(len(result.parsed.samples), 6)
+        with patch("remodeling_actions.select_length", return_value=9.475), patch(
+            "remodeling_actions._select_length_cumulative", side_effect=[0.175, 0.35] * 2,
+        ) as draw:
+            result = remodel_text(source, RemodelRequest("cell.swc", "manual", "branch",
+                                 manual_segments="2", amount=10, extent_unit="units", seed=143))
+        self.assertEqual(draw.call_count, 4)
+        self.assertEqual(len(result.parsed.samples), 9)
+
+    def test_nested_extensions_use_final_attachments(self):
+        request = RemodelRequest("cell.swc", "all_dendrites", "extend", amount=6, extent_unit="units", seed=1)
+        inward = "1 1 0 0 0 1 -1\n10 3 4 0 0 1 1\n2 4 2 3 0 1 10"
+        with self.assertRaisesRegex(ValueError, "outward from the soma"):
+            remodel_text(inward, request)
+        outward = "1 1 0 0 0 1 -1\n10 3 4 0 0 1 1\n2 4 6 3 0 1 10"
+        result = remodel_text(outward, request)
+        rows = result.parsed.samples
+        for segment in result.parsed.segments.values():
+            for row in segment[1:]:
+                parent = rows[row[6]]
+                self.assertGreaterEqual(np.linalg.norm(row[2:5]) + 1e-12, np.linalg.norm(parent[2:5]))
+
     def test_empirical_growth_distribution_is_normalized_and_seedable(self):
         lengths, weights = parse_length_distribution()
         self.assertEqual(len(lengths), 533)

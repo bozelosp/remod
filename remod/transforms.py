@@ -10,6 +10,7 @@ from numbers import Real
 from .model import MAX_NODES, Morphology, Node, _bounded, proximal_cable_radius
 
 _ChildSpec = tuple[int, tuple[float, float, float], float]
+_MAX_ROUNDING_FRACTION = Fraction(1, 10**12)
 
 
 def _morphology(value: object) -> Morphology:
@@ -58,10 +59,13 @@ def _translated_coordinate(anchor: float, delta: float, label: str) -> float:
         not realized or (realized > 0) != (requested > 0)
     ):
         raise ValueError(f"{label} collapses a nonzero component")
-    allowed_error = Fraction.from_float(ulp(float(delta)))
+    allowed_error = max(
+        Fraction.from_float(ulp(float(delta))),
+        min(Fraction.from_float(ulp(result)) / 2, abs(requested) * _MAX_ROUNDING_FRACTION),
+    )
     if abs(realized - requested) > allowed_error:
         raise ValueError(
-            f"{label} cannot be represented within one ULP"
+            f"{label} exceeds the displacement rounding bound"
         )
     return result
 
@@ -267,8 +271,12 @@ def trim_terminal(
         Fraction.from_float(realized_length)
         - Fraction.from_float(retained_length)
     )
-    if length_error > Fraction.from_float(ulp(retained_length)):
-        raise ValueError("trim arclength cannot be represented within one ULP")
+    length_tolerance = max(
+        Fraction.from_float(ulp(retained_length)),
+        Fraction.from_float(min(retained_length, removed_length)) * _MAX_ROUNDING_FRACTION,
+    )
+    if length_error > length_tolerance:
+        raise ValueError("trim arclength exceeds the rounding bound")
     return result
 
 

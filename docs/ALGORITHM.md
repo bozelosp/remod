@@ -154,8 +154,9 @@ explicit fraction `f` of one terminal branch. Exactly one parameter is
 required. A cut inside an edge linearly interpolates both position and radius.
 Full-branch removal is deliberately a prune operation, not an ambiguous trim.
 An interpolation that cannot store each requested nonzero positional change
-within the binary64 component bound below is rejected. The realized retained
-arclength must also be within one ULP of the requested retained arclength.
+within the binary64 component bound below is rejected. For the realized
+arclength, the absolute tolerance is the larger of one ULP of the retained
+length and one part in a trillion of the shorter of the removed and retained lengths.
 
 ### Scale edges
 
@@ -173,11 +174,14 @@ finite storage would collapse or reverse any requested nonzero component, or if
 the realized component `δ̂` violates
 
 \[
-|\hat\delta-\delta|\le \operatorname{ulp}(\delta).
+|\hat\delta-\delta|\le \max\big(\operatorname{ulp}(\delta),
+\min(\tfrac12\operatorname{ulp}(x'_v),10^{-12}|\delta|)\big).
 \]
 
-The comparison is performed exactly between rational representations of the
-stored binary64 values; it has no empirical tolerance multiplier.
+Here the endpoint and displacement refer to a single coordinate. The half-ULP
+term allows ordinary endpoint rounding. A relative ceiling limits distortion
+when the endpoint is much larger than the requested movement. The comparison
+uses the exact rational values of the stored binary64 numbers.
 
 ### Scale radii
 

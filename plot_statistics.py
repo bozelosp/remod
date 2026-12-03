@@ -8,11 +8,13 @@ import json
 import math
 import re
 import sys
+from hashlib import sha256
 from io import BytesIO
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from remod.cli import _read_text, _write_new
+from cohort_reports import read_report, report_snapshot
+from remod.cli import _write_new
 
 
 REGIONS = ("all", "basal", "apical")
@@ -102,6 +104,16 @@ class Measurement:
 
     mean: float
     standard_deviation: float | None = None
+    sample_count: int | None = None
+
+    @classmethod
+    def from_summary(cls, value, name):
+        record = _mapping(value, name)
+        deviation = _number(record.get("standard_deviation"), f"{name}.standard_deviation")
+        count = record.get("sample_count")
+        if deviation < 0 or (count is not None and (type(count) is not int or count < 1)):
+            raise StatisticsError(f"invalid standard deviation or sample count in {name}")
+        return cls(_number(record.get("mean"), f"{name}.mean"), deviation, count)
 
 
 @dataclass(frozen=True)
@@ -116,30 +128,20 @@ class MetricSource:
     sholl_available: bool = True
 
     def scalar(self, name: str) -> Measurement:
+        if self.unavailable:
+            return Measurement(math.nan)
         if name not in self.scalars:
-            if self.unavailable:
-                return Measurement(math.nan)
             raise StatisticsError(f"missing scalar metric: {name}")
         value = self.scalars[name]
         if not self.aggregate:
             return Measurement(_number(value, name))
 
-        record = _mapping(value, name)
-        measured = Measurement(
-            _number(record.get("mean"), f"{name}.mean"),
-            _number(
-                record.get("standard_deviation"),
-                f"{name}.standard_deviation",
-            ),
-        )
-        if measured.standard_deviation < 0:
-            raise StatisticsError(f"{name}.standard_deviation must be non-negative")
-        return measured
+        return Measurement.from_summary(value, name)
 
     def series(self, name: str) -> list[tuple[float, Measurement]]:
+        if self.unavailable or (name.startswith("sholl_") and not self.sholl_available):
+            return []
         if name not in self.distributions:
-            if self.unavailable or (name.startswith("sholl_") and not self.sholl_available):
-                return []
             raise StatisticsError(f"missing distribution metric: {name}")
         values = _mapping(self.distributions[name], name)
         result: list[tuple[float, Measurement]] = []
@@ -151,18 +153,7 @@ class MetricSource:
                 raise StatisticsError(f"duplicate numeric bin in {name}: {key}")
             seen.add(x_value)
             if self.aggregate:
-                record = _mapping(value, f"{name}.{key}")
-                measurement = Measurement(
-                    _number(record.get("mean"), f"{name}.{key}.mean"),
-                    _number(
-                        record.get("standard_deviation"),
-                        f"{name}.{key}.standard_deviation",
-                    ),
-                )
-                if measurement.standard_deviation < 0:
-                    raise StatisticsError(
-                        f"{name}.{key}.standard_deviation must be non-negative"
-                    )
+                measurement = Measurement.from_summary(value, f"{name}.{key}")
             else:
                 measurement = Measurement(_number(value, f"{name}.{key}"))
             result.append((x_value, measurement))
@@ -189,7 +180,7 @@ def _number(value: object, location: str) -> float:
 
 def _load_json(path: Path) -> Mapping[str, object]:
     try:
-        value = json.loads(_read_text(path))
+        value = json.loads(read_report(path))
     except FileNotFoundError as exc:
         raise StatisticsError(f"statistics file not found: {path}") from exc
     except json.JSONDecodeError as exc:
@@ -208,7 +199,7 @@ def _aggregate_source(path: Path) -> MetricSource:
         raise StatisticsError("file_count must be a positive integer")
     count = int(raw_count)
     suffix = "file" if count == 1 else "files"
-    note = f"Aggregate mean across {count} {suffix}"
+    note = f"Cohort of {count} {suffix}"
     if count > 1:
         note += "; error bars show population SD"
     capabilities = summary.get("capability_counts", {})
@@ -228,7 +219,13 @@ def _file_source(path: Path, name: str) -> MetricSource:
             f"result entry {name!r} not found; available entries: {available}"
         )
     metrics = _mapping(results[name], name)
-    return MetricSource(metrics, metrics, False, f"File: {Path(name).name}")
+    capabilities = metrics.get("capabilities", {})
+    unavailable = capabilities.get("dendrite_specific_morphometrics", {}).get("supported") is False
+    sholl = capabilities.get("soma_centered_sholl", {}).get("supported") is not False
+    note = f"File: {Path(name).name}"
+    if unavailable:
+        note += "; dendritic measurements unavailable"
+    return MetricSource(metrics, metrics, False, note, unavailable, sholl)
 
 
 def _statistics_directory(directory: Path, file_name: str | None) -> Path:
@@ -246,7 +243,7 @@ def _statistics_directory(directory: Path, file_name: str | None) -> Path:
 def _output_slug(name: str) -> str:
     stem = Path(name).stem.lower()
     slug = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")
-    return slug or "file"
+    return f"{slug[:48] or 'file'}-{sha256(name.encode('utf-8')).hexdigest()}"
 
 
 def _load_pyplot():
@@ -332,7 +329,7 @@ def _plot_counts(plt, source: MetricSource, output: Path) -> Path:
     offsets = (-width, 0.0, width)
     for (label, template, color), offset in zip(COUNT_SPECS, offsets):
         values = [source.scalar(template.format(region=region)) for region in REGIONS]
-        ax.bar(
+        bars = ax.bar(
             [position + offset for position in positions],
             [value.mean for value in values],
             width,
@@ -341,12 +338,20 @@ def _plot_counts(plt, source: MetricSource, output: Path) -> Path:
             color=color,
             label=label,
         )
+        if source.aggregate:
+            _bar_sample_counts(ax, bars, values)
     ax.set_xticks(positions, [REGION_LABELS[region] for region in REGIONS])
     _prepare_axis(ax, "Morphology counts by region", source.note, "Count")
     ax.legend(frameon=False, ncols=3)
     path = output / "counts_by_region.svg"
     _save(plt, fig, path, "Morphology counts by region")
     return path
+
+
+def _bar_sample_counts(ax, bars, values):
+    labels = [f"n={value.sample_count}" if value.sample_count is not None else "" for value in values]
+    ax.bar_label(bars, labels=labels, padding=3, fontsize=7)
+    ax.margins(y=0.15)
 
 
 def _plot_total(
@@ -361,7 +366,7 @@ def _plot_total(
     values = [source.scalar(template.format(region=region)) for region in REGIONS]
     fig, ax = plt.subplots()
     positions = list(range(len(REGIONS)))
-    ax.bar(
+    bars = ax.bar(
         positions,
         [value.mean for value in values],
         width=0.58,
@@ -369,6 +374,8 @@ def _plot_total(
         capsize=3,
         color=[REGION_COLORS[region] for region in REGIONS],
     )
+    if source.aggregate:
+        _bar_sample_counts(ax, bars, values)
     ax.set_xticks(positions, [REGION_LABELS[region] for region in REGIONS])
     _prepare_axis(ax, title, source.note, ylabel)
     path = output / filename
@@ -397,6 +404,17 @@ def _plot_series(
         x_values = [item[0] for item in values]
         measurements = [item[1] for item in values]
         all_x.update(x_values)
+        label = REGION_LABELS[region]
+        counts = {item.sample_count for item in measurements}
+        if len(counts) == 1 and None not in counts:
+            label += f" (n={measurements[0].sample_count})"
+        elif len(counts) > 1:
+            previous = None
+            for x, item in values:
+                if item.sample_count is not None and item.sample_count != previous:
+                    ax.annotate(f"n={item.sample_count}", (x, item.mean), xytext=(3, 5),
+                                textcoords="offset points", fontsize=7, color=REGION_COLORS[region])
+                previous = item.sample_count
         ax.errorbar(
             x_values,
             [item.mean for item in measurements],
@@ -406,7 +424,7 @@ def _plot_series(
             markersize=3.5,
             linewidth=1.5,
             capsize=2,
-            label=REGION_LABELS[region],
+            label=label,
         )
     _prepare_axis(ax, title, source.note, ylabel, xlabel)
     if plotted:
@@ -478,7 +496,7 @@ def _argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        help="Output directory (default: statistics/plots/aggregate or FILE)",
+        help="Output directory (default: statistics/plots/aggregate or statistics/plots/files/<cell-id>)",
     )
     return parser
 
@@ -490,14 +508,15 @@ def main(arguments: list[str] | None = None) -> int:
     options = parser.parse_args(arguments)
     try:
         statistics_dir = _statistics_directory(options.directory, options.file)
+        snapshot = report_snapshot(statistics_dir)
         if options.file:
-            source = _file_source(statistics_dir / "results.json", options.file)
-            default_output = statistics_dir / "plots" / _output_slug(options.file)
+            source = _file_source(snapshot / "results.json", options.file)
+            default_output = statistics_dir / "plots" / "files" / _output_slug(options.file)
         else:
-            source = _aggregate_source(statistics_dir / "summary.json")
+            source = _aggregate_source(snapshot / "summary.json")
             default_output = statistics_dir / "plots" / "aggregate"
         paths = generate_plots(source, options.output_dir or default_output)
-    except (OSError, StatisticsError) as exc:
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
     print(f"Wrote {len(paths)} SVG files to {paths[0].parent}")

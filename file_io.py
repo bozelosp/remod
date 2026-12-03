@@ -24,18 +24,15 @@ def _json_compatible(value):
     return item() if callable(item) else value
 
 
+def json_text(data) -> str:
+    return json.dumps(_json_compatible(data), allow_nan=False, indent=2, sort_keys=True) + "\n"
+
+
 def write_json(path: Path | str, data, *, overwrite: bool = False) -> None:
     """Write deterministic, finite JSON followed by one newline."""
-
     output = Path(path)
     output.parent.mkdir(parents=True, exist_ok=True)
-    rendered = json.dumps(
-            _json_compatible(data),
-            allow_nan=False,
-            indent=2,
-            sort_keys=True,
-        ) + "\n"
-    _write_new(output, rendered, overwrite=overwrite)
+    _write_new(output, json_text(data), overwrite=overwrite)
 
 
 def read_lines(path: Path | str) -> list[str]:

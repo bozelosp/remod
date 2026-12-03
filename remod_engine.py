@@ -75,7 +75,7 @@ def _source_id(source: str) -> str:
 
 def _analysis_id(source_id: str, sholl_step: float) -> str:
     digest = sha256()
-    digest.update(b"remod-analysis-v5\0")
+    digest.update(b"remod-analysis-v6\0")
     digest.update(source_id.encode("ascii"))
     digest.update(format(float(sholl_step), ".17g").encode("ascii"))
     return digest.hexdigest()
@@ -334,7 +334,7 @@ def _manual_selection(value: str) -> list[int]:
 
 
 def select_dendrites(
-    request: RemodelRequest, parsed: ParsedMorphology
+    request: RemodelRequest, parsed: ParsedMorphology, rng: random.Random | None = None,
 ) -> tuple[list[int], str]:
     """Resolve a request selector to segment-root sample IDs."""
 
@@ -374,7 +374,7 @@ def select_dendrites(
             label,
             parsed.segments,
             request.random_ratio / 100.0,
-            random.Random(request.seed),
+            rng if rng is not None else random.Random(request.seed),
         )
         label = f"random {label} ({request.random_ratio!s}%)"
     else:
@@ -404,6 +404,7 @@ def _edit_header(
     target_lines.append(line)
     values = [
         "# REMOD edited morphology",
+        "# recipe: remod.edit.v2",
         f"# source_file: {Path(request.file_name).name}",
         f"# selection: {selector}",
         *target_lines,
@@ -431,7 +432,8 @@ def remodel_text(
     if request.seed is None and (request.who.startswith("random_") or request.action in {"extend", "branch"}):
         request = replace(request, seed=random.SystemRandom().getrandbits(53))
     working = parsed if parsed is not None else parse_swc_text(source)
-    targets, selector = select_dendrites(request, working)
+    rng = random.Random(request.seed)
+    targets, selector = select_dendrites(request, working, rng)
     if request.action in {"extend", "branch"}:
         unsupported = sorted(
             root for root in targets if int(working.segments[root][0][1]) not in {3, 4}
@@ -465,7 +467,7 @@ def remodel_text(
         working.anchor_samples,
         working.descendants,
         radius_unit=request.radius_unit,
-        seed=request.seed,
+        rng=rng,
         growth_origin=growth_origin,
         plane_normal=working.plane_normal,
     )
@@ -531,7 +533,7 @@ def morphology_payload(parsed: ParsedMorphology) -> dict[str, object]:
         "max": [max(axis) for axis in zip(*coordinates)] if coordinates else [0, 0, 0],
     }
     return {
-        "schema": 3,
+        "schema": 4,
         "sample_columns": [
             "id",
             "type",

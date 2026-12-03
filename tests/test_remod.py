@@ -4,7 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import FrozenInstanceError
 from io import StringIO
 import json
-from math import fsum, pi, sqrt, ulp
+from math import dist, fsum, pi, sqrt, ulp
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -405,13 +405,38 @@ class TransformTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trim_terminal(parse_swc(CHAIN), 2, length=10.0)
 
-    def test_terminal_trim_rejects_arclength_beyond_one_ulp(self) -> None:
+    def test_terminal_trim_accepts_normal_endpoint_rounding(self) -> None:
         source = parse_swc(
             "1 1 26.7322212663845 -85.8743173829511 -90.35765119452013 1 -1\n"
             "2 3 107.07007216122284 -5.2407416955284845 -46.3875620033612 1 1\n"
         )
-        with self.assertRaisesRegex(ValueError, "arclength.*one ULP"):
-            trim_terminal(source, 2, fraction=0.5244191777208187)
+        fraction = 0.5244191777208187
+        result = trim_terminal(source, 2, fraction=fraction)
+        length = dist(source.root.point, source.node(2).point)
+        self.assertAlmostEqual(dist(result.root.point, result.node(2).point),
+                               length * (1 - fraction), delta=length * 1e-12)
+
+    def test_reference_terminal_trims_and_edge_scaling(self) -> None:
+        for path in sorted((ROOT / "swc_files").glob("*.CNG.swc")):
+            source = parse_swc(path.read_text())
+            for branch in source.branches:
+                if source.children(branch.node_ids[-1]):
+                    continue
+                with self.subTest(path=path.name, branch=branch.id):
+                    result = trim_terminal(source, branch.id, fraction=0.1)
+                    chain = [source.node(branch.proximal)] + [source.node(i) for i in branch.node_ids]
+                    length = fsum(dist(a.point, b.point) for a, b in zip(chain, chain[1:]))
+                    kept = {node.id: node for node in result.nodes}
+                    new_chain = [kept[node.id] for node in chain if node.id in kept]
+                    remaining = fsum(dist(a.point, b.point) for a, b in zip(new_chain, new_chain[1:]))
+                    self.assertAlmostEqual(remaining, 0.9 * length, delta=length * 1e-12)
+            if path.name == "0-2.CNG.swc":
+                result = scale_edges(source, {41: 0.8, 42: 1.1})
+                for child, factor in ((41, 0.8), (42, 1.1)):
+                    parent = source.node(child).parent
+                    before = dist(source.node(parent).point, source.node(child).point)
+                    after = dist(result.node(parent).point, result.node(child).point)
+                    self.assertAlmostEqual(after, before * factor, delta=before * 1e-12)
 
     def test_terminal_trim_preserves_small_residual_across_large_scales(self) -> None:
         source = Morphology(
@@ -480,20 +505,20 @@ class TransformTests(unittest.TestCase):
 
     def test_material_transform_vector_distortion_is_rejected(self) -> None:
         distant = parse_swc("1 1 10000000000000000 0 0 1 -1\n")
-        with self.assertRaisesRegex(ValueError, "one ULP"):
+        with self.assertRaisesRegex(ValueError, "rounding bound"):
             graft(distant, 1, ((3, (3.0, 0.0, 0.0), 1.0),))
 
         translated_chain = parse_swc(
             "1 1 0 0 0 1 -1\n2 3 1 0 0 1 1\n3 3 4 0 0 1 2\n"
         )
-        with self.assertRaisesRegex(ValueError, "one ULP"):
+        with self.assertRaisesRegex(ValueError, "rounding bound"):
             scale_edges(translated_chain, {2: 1e16})
 
         coarse = parse_swc(
             "1 1 10000000000000000 0 0 1 -1\n"
             "2 3 10000000000000004 0 0 1 1\n"
         )
-        with self.assertRaisesRegex(ValueError, "one ULP"):
+        with self.assertRaisesRegex(ValueError, "rounding bound"):
             trim_terminal(coarse, 2, length=1.5)
 
 

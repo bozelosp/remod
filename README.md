@@ -36,8 +36,9 @@ Studio includes the original full workspace:
 
 Files stay between your browser and the local Python process. There is no
 telemetry, cloud upload, external font, CDN, or persistent browser workspace.
-Export work before refreshing or closing the tab. Input comments are preserved;
-review them before sharing an exported file.
+Export work before refreshing or closing the tab. When updating REMOD, export
+any open edits, restart the Studio server, and reload the tab to use the new
+version. Input comments are preserved. Review them before sharing an exported file.
 
 The same Studio measurements and operations are available from
 `remod_cli.py analyze` and `remod_cli.py edit`; use each subcommand's `--help`.
@@ -49,10 +50,14 @@ dependency set is pinned and hash-verified in `requirements.lock`;
 ### Measure and edit a cohort
 
 Use the same selector and recipe for each file, then analyze the exported
-SWCs with the original shell step. The two analyses write separate
-`downloads/statistics/results.json` and `summary.json` under their input
-directories. Compare matching cells by filename and use the per-metric
-sample counts when comparing cohort means.
+SWCs with the original shell step. Each analysis prints the paths to
+`results.json` and `summary.json` inside one saved run directory. Use those
+paths together when another analysis could run concurrently. The usual names
+in `downloads/statistics/` point to the latest completed run. Compare matching
+cells by filename and use each metric’s eligible sample count.
+Distinct runs remain on disk for reproducibility. Identical reruns reuse the
+same directory. The plotter separates aggregate figures from per-cell figures
+and labels cohort means with their eligible sample counts.
 
 ```console
 python remod_cli.py analyze swc_files 0-2.CNG.swc,0-2a.CNG.swc --sholl-step 20
@@ -63,6 +68,8 @@ python remod_cli.py analyze swc_files/downloads/files 0-2.CNG_new.swc,0-2a.CNG_n
 Each successful edit writes one SWC. A failed file is named in the CLI
 output and the command returns a nonzero status. A supplied seed is reused
 for each file. Otherwise each stochastic edit records its own seed in the SWC.
+New headers also record `remod.edit.v2`. To reproduce an older seeded edit,
+use the REMOD revision that created its unversioned header.
 
 ## Minimal kernel
 

@@ -7,7 +7,8 @@ import sys
 from pathlib import Path
 
 from core_utils import parse_analyze_args, parse_edit_args
-from file_io import write_json, write_swc
+from cohort_reports import publish_reports
+from file_io import write_swc
 from remod.cli import _read_text
 from json_stats import compute_statistics, summarize_statistics
 from remod_engine import RemodelRequest, remodel_text, validate_file_name
@@ -42,12 +43,11 @@ def analyze_main(argv: list[str] | None = None) -> int:
     }
 
     statistics_dir = directory / "downloads" / "statistics"
-    write_json(statistics_dir / "results.json", results, overwrite=True)
-    write_json(statistics_dir / "summary.json", summarize_statistics(results), overwrite=True)
+    snapshot = publish_reports(statistics_dir, results, summarize_statistics(results))
 
     print(f"Analyzed {len(results)} SWC file(s).")
-    print(statistics_dir / "results.json")
-    print(statistics_dir / "summary.json")
+    print(snapshot / "results.json")
+    print(snapshot / "summary.json")
     return 0
 
 

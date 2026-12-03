@@ -16,7 +16,11 @@ function runtime() {
   const fields = new Map();
   const document = {
     querySelector(selector) {
-      if (!fields.has(selector)) fields.set(selector, { value: "", textContent: "", classList: { add() {}, remove() {}, toggle() {} } });
+      if (!fields.has(selector)) fields.set(selector, {
+        value: "", textContent: "", classList: { add() {}, remove() {}, toggle() {} },
+        replaceChildren() { this.textContent = ""; },
+        getContext() { return { clearRect: () => { this.cleared = true; } }; },
+      });
       return fields.get(selector);
     },
     querySelectorAll() { return []; },
@@ -25,6 +29,7 @@ function runtime() {
   const run = (code) => vm.runInContext(code, context);
   run(source.replace(bootstrap, ""));
   run(`
+    const actualAnalysisFromResponse = analysisFromResponse, actualRefreshGroups = refreshGroups;
     setBusy = (busy) => { state.busy = busy; };
     showToast = (message) => { globalThis.lastToast = message; };
     renderAll = renderFileList = renderPreview = renderComparison = updateCounts = () => {};
@@ -133,4 +138,101 @@ test("a stale asynchronous preview never replaces the active morphology", async 
   assert.equal(run("state.preview"), null);
   assert.equal(run("state.busy"), false);
   assert.equal(run("file.content"), "changed while awaiting response");
+});
+
+test("cohort reassignment invalidates exports and rehydrates missing sources once", async () => {
+  const { run } = runtime();
+  run(`
+    refreshGroups = actualRefreshGroups;
+    renderComparison = updateComparisonExports;
+    renderActive = renderAssignments = () => {};
+    state.files = [fixture("one.swc"), fixture("two.swc"), fixture("three.swc")];
+    state.files[2].group = "B";
+    state.groups = { A: { files: ["one.swc", "two.swc"] }, B: { files: ["three.swc"] } };
+    const calls = [];
+    api = async (path, options) => {
+      calls.push(options);
+      if (options.records) return { groups: { A: { files: ["two.swc"] }, B: { files: ["one.swc", "three.swc"] } } };
+      return new Promise((resolve, reject) => globalThis.evict = () => reject(Object.assign(new Error("evicted"), { code: "missing_analyses" })));
+    };
+  `);
+  const pending = run("toggleGroup(state.files[0])");
+  assert.equal(run("comparisonReady()"), false);
+  assert.equal(run('$("#downloadComparisonCsv").disabled'), true);
+  run("evict()");
+  await pending;
+  assert.equal(run("calls.length"), 2);
+  assert.equal(run("calls[1].records[0].content"), "original one.swc");
+  assert.equal(run("state.groups.B.files.join(',')"), "one.swc,three.swc");
+  assert.equal(run('$("#downloadComparison").disabled'), false);
+});
+
+test("undo reserves the original name while an edited cell is in the workspace", async () => {
+  const { run } = runtime();
+  run("const file=fixture(); state.files=[file]; state.activeId=file.id; state.preview=previewFor(file)");
+  await run("applyPreview()");
+  run('state.files.push(fixture(uniqueFileName("cell.swc")))');
+  await run("undoEdit()");
+  assert.equal(run("state.files.map(file=>file.name).join('|')"), "cell.swc|cell (2).swc");
+});
+
+test("a rejected cell clears the previous measurements and canvases", () => {
+  const { run } = runtime();
+  run(`
+    const file = createFile("invalid.swc", "invalid"); file.error = "Missing parent";
+    state.files = [file]; state.activeId = file.id;
+    renderSelection = renderRemodelGuidance = renderHistory = () => {};
+    drawMorphology = () => { globalThis.redrawn = activeFile().id; };
+    for (const id of ["topologySummary","metricsTable","analysisWarnings"]) $("#" + id).textContent = "previous cell";
+    renderActive();
+  `);
+  assert.equal(run('$("#activeName").textContent'), "invalid.swc");
+  for (const id of ["topologySummary", "metricsTable", "analysisWarnings"]) assert.equal(run(`$("#${id}").textContent`), "");
+  for (const id of ["shollCanvas", "branchCanvas"]) assert.equal(run(`$("#${id}").cleared`), true);
+  assert.equal(run("redrawn === file.id"), true);
+});
+
+test("widening shells recovers capacity failures independently of valid cells", async () => {
+  const { run } = runtime();
+  run(`
+    const valid = fixture(), recover = createFile("retry.swc","source"), bad = createFile("bad.swc","invalid");
+    recover.retryRadial = true;
+    const stillTooLarge = createFile("larger.swc","large"); stillTooLarge.retryRadial = true;
+    state.files = [valid, recover, bad, stillTooLarge]; state.activeId = valid.id;
+    $("#shollStep").value = "40"; const calls = [];
+    api = async (path, options) => {
+      const name = options.body.files[0].name; calls.push(name);
+      if (name === stillTooLarge.name) throw Object.assign(new Error("capacity"), { code: "radial_capacity" });
+      return {files:[{ analysis_id:name, morphology:{counts:{samples:2}}, statistics:{} }]};
+    };
+  `);
+  await run("changeShollStep()");
+  assert.equal(run("state.shollStep"), 40);
+  assert.equal(run("valid.analysisStep"), 40);
+  assert.equal(run("recover.analysisStep"), 40);
+  assert.equal(run("stillTooLarge.status"), "error");
+  assert.equal(run("calls.includes(bad.name)"), false);
+});
+
+test("geometry and measurement versions are both checked", () => {
+  const { run } = runtime();
+  run(`const geometry = {schema:4,samples:[],segments:[]}, stats={measurement_schema:"remod.morphometry.v2"};`);
+  assert.throws(() => run("actualAnalysisFromResponse({morphology:geometry,statistics:{}})"), /Restart the server/);
+  assert.throws(() => run("actualAnalysisFromResponse({morphology:{...geometry,schema:3},statistics:stats})"), /Restart the server/);
+  assert.equal(run("actualAnalysisFromResponse({morphology:geometry,statistics:stats}).statistics === stats"), true);
+});
+
+test("comparison CSV and chart lookup distinguish eligible zero from missing", () => {
+  const { run } = runtime();
+  run(`
+    const metric = "sholl_apical_length";
+    $("#comparisonMetric").value = metric;
+    function summary(n, bins) {return {scalar_metrics:{},distribution_metrics:{[metric]:bins},distribution_sample_counts:{[metric]:n}}}
+    state.groups = {A:summary(1,{}),B:summary(1,{20:{mean:10,standard_deviation:0,sample_count:1}})};
+  `);
+  assert.match(run("comparisonCsvContent()"), /20,0,0,1,10,0,1/);
+  assert.equal(run("comparisonBin(state.groups.A,metric,'20').sample_count"), 1);
+  run("state.groups.A=summary(0,{})");
+  assert.match(run("comparisonCsvContent()"), /20,,,,10,0,1/);
+  assert.equal(run("comparisonBin(state.groups.A,metric,'20')"), null);
 });

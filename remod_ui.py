@@ -17,6 +17,7 @@ import webbrowser
 
 from json_stats import summarize_statistics
 from remod.cli import _read_text
+from remod.metrics import RadialCapacityError
 from remod.model import MAX_SWC_BYTES, _finite_token
 from remod_engine import (
     AnalysisCache, RemodelRequest, analyze_morphology, remodel_text,
@@ -29,13 +30,15 @@ EXAMPLE_ROOT = REPOSITORY / "swc_files"
 # Serve only the two intentional public examples, never arbitrary local SWCs.
 EXAMPLES = ("0-2.CNG.swc", "0-2a.CNG.swc")
 STATIC_FILES = {
-    "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
 }
 MAX_REQUEST_BYTES = 24 * 1024 * 1024
 MAX_FILES = 128
+MAX_WORKSPACE_BYTES = 64 * 1024 * 1024
+# Browser JSON escapes quotes, backslashes, tabs and line breaks in valid SWC text.
+MAX_COHORT_LINE = 2 * MAX_SWC_BYTES + 4096
 REQUEST_TIMEOUT = 5
 ANALYSIS_CACHE = AnalysisCache(max_entries=12)
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; "
@@ -122,6 +125,12 @@ class RemodServer(ThreadingHTTPServer):
             raise ValueError("port must be an integer between 0 and 65535")
         self.slots = BoundedSemaphore(8)
         self.computations = BoundedSemaphore(2)
+        # Serve one UI revision for the lifetime of this backend.
+        self.assets = {
+            path: (_read_text(UI_ROOT / name).encode("utf-8"), content_type)
+            for path, (name, content_type) in STATIC_FILES.items()
+        }
+        self.assets["/"] = self.assets["/index.html"]
         super().__init__(("127.0.0.1", port), RemodHandler)
         self.hosts = {f"127.0.0.1:{self.server_port}", f"localhost:{self.server_port}"}
 
@@ -211,23 +220,24 @@ class RemodHandler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def _request_json(self):
+    def _body_length(self, content_types, limit):
         length_text = self.headers.get("Content-Length")
         if length_text is None:
             raise ValueError("Content-Length is required")
         if not length_text.isascii() or not length_text.isdecimal() or len(length_text) > 9:
             raise ValueError("Content-Length must be a nonnegative decimal integer")
         length = int(length_text)
-        if not 0 < length <= MAX_REQUEST_BYTES:
-            raise ValueError(f"JSON body must contain 1–{MAX_REQUEST_BYTES} bytes")
+        if not 0 < length <= limit:
+            raise ValueError(f"request body must contain 1–{limit} bytes")
         content_type = self.headers.get("Content-Type", "").lower().replace(" ", "")
-        if content_type not in {"application/json", "application/json;charset=utf-8"}:
-            raise ValueError("Content-Type must be application/json with UTF-8 encoding")
+        if content_type not in content_types:
+            raise ValueError("unsupported UTF-8 content type")
         if self.headers.get("X-Remod-Request") != "1":
             raise ValueError("X-Remod-Request: 1 is required")
-        body = self.rfile.read(length)
-        if len(body) != length:
-            raise ValueError("incomplete request body")
+        return length
+
+    @staticmethod
+    def _decode_object(body):
         value = json.loads(body.decode("utf-8"), parse_float=_decimal_token,
                            parse_constant=_constant, object_pairs_hook=_object)
         if not isinstance(value, dict):
@@ -242,12 +252,38 @@ class RemodHandler(BaseHTTPRequestHandler):
                 pending.extend((child, depth + 1) for child in children)
         return value
 
+    def _request_json(self):
+        length = self._body_length({"application/json", "application/json;charset=utf-8"}, MAX_REQUEST_BYTES)
+        body = self.rfile.read(length)
+        if len(body) != length:
+            raise ValueError("incomplete request body")
+        return self._decode_object(body)
+
+    def _cohort_records(self):
+        remaining = self._body_length({"application/x-ndjson"}, 2 * MAX_WORKSPACE_BYTES + MAX_FILES * 4096)
+        total_bytes = 0
+        count = 0
+        while remaining:
+            count += 1
+            if count > MAX_FILES:
+                raise ValueError(f"a cohort request supports at most {MAX_FILES} files")
+            line = self.rfile.readline(min(remaining, MAX_COHORT_LINE + 1))
+            if not line or len(line) > MAX_COHORT_LINE:
+                raise ValueError("incomplete or oversized cohort record")
+            remaining -= len(line)
+            item = self._decode_object(line)
+            size = len(_text(item["content"], "SWC content").encode("utf-8"))
+            total_bytes += size
+            if size > MAX_SWC_BYTES or total_bytes > MAX_WORKSPACE_BYTES:
+                raise ValueError("cohort sources exceed the workspace size limit")
+            yield item
+
     def do_GET(self):
         try:
             path = self.path
-            if path in STATIC_FILES:
-                name, content_type = STATIC_FILES[path]
-                self._send(_read_text(UI_ROOT / name).encode("utf-8"), content_type)
+            if path in self.server.assets:
+                body, content_type = self.server.assets[path]
+                self._send(body, content_type)
             elif path == "/api/health":
                 self._json({"status": "ready", "analysis_cache": ANALYSIS_CACHE.info()})
             elif path == "/api/examples":
@@ -269,16 +305,22 @@ class RemodHandler(BaseHTTPRequestHandler):
             return
         acquired = False
         try:
-            request = self._request_json()
+            restoring = self.path == "/api/groups" and self.headers.get("Content-Type", "").lower() == "application/x-ndjson"
+            request = None if restoring else self._request_json()
             acquired = self.server.computations.acquire(blocking=False)
             if not acquired:
                 self.send_error(503)
+                return
+            if restoring:
+                self._send_groups(self._cohort_records(), restore=True)
                 return
             route = {"/api/workspace": self._workspace,
                      "/api/remodel": self._remodel, "/api/groups": self._groups}
             route[self.path](request)
         except TimeoutError:
             self.send_error(408)
+        except RadialCapacityError as exc:
+            self._json({"error": str(exc), "code": "radial_capacity"}, 400)
         except (KeyError, TypeError, ValueError, RecursionError, OverflowError) as exc:
             message = str(exc) if isinstance(exc, ValueError) and not isinstance(exc, UnicodeError) else "invalid request"
             self._json({"error": message}, 400)
@@ -320,9 +362,13 @@ class RemodHandler(BaseHTTPRequestHandler):
         )
 
     def _groups(self, request: dict) -> None:
-        files = _files(request)
+        self._send_groups(_files(request), restore=False)
+
+    def _send_groups(self, files, *, restore: bool) -> None:
         group_results: dict[str, dict[str, dict[str, object]]] = {"A": {}, "B": {}}
         seen_names: dict[str, set[str]] = {"A": set(), "B": set()}
+        missing_ids: set[str] = set()
+        steps = set()
         for item in files:
             if not isinstance(item, dict):
                 raise ValueError("each group member must be an object")
@@ -334,16 +380,29 @@ class RemodHandler(BaseHTTPRequestHandler):
             if normalized_name in seen_names[group]:
                 raise ValueError(f"duplicate morphology name in cohort {group}: {name}")
             seen_names[group].add(normalized_name)
-            statistics = ANALYSIS_CACHE.get_statistics(_text(item["analysis_id"], "analysis ID"))
+            analysis_id = _text(item["analysis_id"], "analysis ID")
+            if len(analysis_id) != 64 or any(c not in "0123456789abcdef" for c in analysis_id):
+                raise ValueError("invalid analysis ID")
+            statistics = ANALYSIS_CACHE.get_statistics(analysis_id)
+            if statistics is None and restore:
+                step = _optional_number(item["sholl_step"])
+                analyzed, _ = ANALYSIS_CACHE.get_or_analyze(item["content"], step)
+                if analyzed.analysis_id != analysis_id:
+                    raise ValueError("The analysis version or source changed. Reload Studio and reanalyze the files.")
+                statistics = analyzed.statistics
             if statistics is None:
-                raise ValueError(
-                    f"analysis for {name} is no longer cached; analyze it again"
-                )
+                missing_ids.add(analysis_id)
+                continue
+            steps.add(statistics["sholl_step"])
             group_results[group][name] = statistics
+        if missing_ids:
+            self._json({"error": "Cohort analyses need to be restored", "code": "missing_analyses",
+                        "missing_ids": sorted(missing_ids)}, 409)
+            return
         self._json(
             {
                 "groups": {
-                    group: summarize_statistics(results)
+                    group: summarize_statistics(results, radial_bins_comparable=len(steps) <= 1)
                     for group, results in group_results.items()
                     if results
                 }
@@ -404,7 +463,7 @@ class RemodHandler(BaseHTTPRequestHandler):
         if edit.action == "remove":
             warnings.append("Removal includes every distal descendant of each target.")
         if edit.action in {"shrink", "extend", "scale"} and any(
-            target not in before.parsed.all_terminal for target in result.targets
+            before.parsed.descendants.descendant_count(target) > 0 for target in result.targets
         ):
             warnings.append(
                 "At least one target is nonterminal; its distal subtree is translated "

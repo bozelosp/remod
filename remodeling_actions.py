@@ -5,10 +5,11 @@ from __future__ import annotations
 import random
 import re
 from bisect import bisect
+from fractions import Fraction
 from itertools import accumulate
-from math import ceil, cos, fsum, hypot, isclose, pi, sin
+from math import ceil, cos, fsum, hypot, isclose, pi, sin, ulp
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Sequence, Tuple
 
 import numpy as np
 
@@ -322,18 +323,25 @@ def _grow_path(
     rng: random.Random,
     soma_origin: np.ndarray | None,
     plane_normal: Sequence[float] | None = None,
+    *,
+    first_step: float = 0.0,
 ) -> Tuple[List[Sample], int]:
     _validate_growth_target(target_length)
     rows: List[Sample] = []
-    remaining = float(target_length)
-    grown = 0.0
-    while remaining > 0.0:
+    # A branch has already placed its first step. Account for it against the
+    # full daughter length, so rounding the tail cannot create an extra point.
+    remaining = Fraction.from_float(float(target_length)) - Fraction.from_float(first_step)
+    half_ulp = Fraction.from_float(ulp(target_length)) / 2
+    realized_steps = []
+    if first_step:
+        realized_steps.append(distance(parent[2], current[2], parent[3], current[3], parent[4], current[4]))
+    while remaining > half_ulp:
         if len(rows) >= MAX_GROWTH_POINTS:
             raise ValueError(
                 f"requested growth would require more than {MAX_GROWTH_POINTS} samples"
             )
         sampled = _select_length_cumulative(LENGTHS, LENGTH_CUMULATIVE_WEIGHTS, rng)
-        step = min(sampled, remaining)
+        step = min(sampled, float(remaining))
         point = create_points(
             step,
             5.0,
@@ -356,7 +364,7 @@ def _grow_path(
             raise ValueError(
                 "requested growth is not representable at the selected tip"
             )
-        grown += actual_step
+        realized_steps.append(actual_step)
         row: Sample = [
             next_id,
             int(current[1]),
@@ -367,17 +375,9 @@ def _grow_path(
         rows.append(row)
         next_id += 1
         parent, current = current, row
-        if step >= remaining:
-            remaining = 0.0
-        else:
-            updated = remaining - step
-            if updated >= remaining:
-                raise ValueError(
-                    "requested growth distance exceeds floating-point resolution"
-                )
-            remaining = updated
+        remaining -= Fraction.from_float(step)
     if not isclose(
-        grown,
+        fsum(realized_steps),
         target_length,
         rel_tol=GEOMETRY_REL_TOLERANCE,
         abs_tol=0.0,
@@ -509,6 +509,21 @@ def _reconnect_after_extension(
             dendrite_samples[child][0][6] = int(new_tip[0])
 
 
+def _parent_first(targets: Iterable[int], descendants: Mapping[int, List[int]]) -> List[int]:
+    selected = set(targets)
+    if isinstance(descendants, SegmentTree):
+        try:
+            return sorted(selected, key=descendants.starts.__getitem__)
+        except KeyError as exc:
+            raise ValueError(f"unknown arbor segment {exc.args[0]}") from exc
+    depth = dict.fromkeys(selected, 0)
+    for children in descendants.values():
+        for child in children:
+            if child in depth:
+                depth[child] += 1
+    return sorted(selected, key=lambda root: (depth[root], root))
+
+
 def extend(
     target_dendrites: Iterable[int],
     amount,
@@ -532,7 +547,7 @@ def extend(
         if growth_origin is None
         else np.asarray(list(growth_origin), dtype=float)
     )
-    for root in list(target_dendrites):
+    for root in _parent_first(target_dendrites, descendants):
         segment = dendrite_samples.get(root)
         if not segment:
             raise ValueError(f"unknown arbor segment {root}")
@@ -607,18 +622,11 @@ def branch(
             ]
             next_id += 1
             daughter = [first]
-            remaining = target - first_length
-            if remaining > 0.0:
-                extra, next_id = _grow_path(
-                    first,
-                    tip,
-                    remaining,
-                    next_id,
-                    generator,
-                    soma_origin,
-                    plane_normal,
-                )
-                daughter.extend(extra)
+            extra, next_id = _grow_path(
+                first, tip, target, next_id, generator, soma_origin, plane_normal,
+                first_step=first_length,
+            )
+            daughter.extend(extra)
             new_root = int(first[0])
             dendrite_samples[new_root] = daughter
             lookup.update((int(sample[0]), sample) for sample in daughter)
@@ -684,17 +692,8 @@ def scale(
     if unknown:
         raise ValueError(f"unknown arbor segment(s): {unknown}")
 
-    if isinstance(descendants, SegmentTree):
-        order = (root for root in descendants.order if root in selected)
-    else:
-        counts = {root: 0 for root in selected}
-        for children in descendants.values():
-            for child in children:
-                if child in counts:
-                    counts[child] += 1
-        order = sorted(selected, key=lambda item: (counts[item], item))
     lookup = _sample_lookup(soma_samples, dendrite_samples)
-    for root in order:
+    for root in _parent_first(selected, descendants):
         segment = dendrite_samples[root]
         pivot = np.asarray(lookup[int(segment[0][6])][2:5], dtype=float)
         original_length = _segment_length(segment, lookup[int(segment[0][6])])
@@ -746,6 +745,7 @@ def execute_action(
     *,
     radius_unit: str = "percent",
     seed: int | None = None,
+    rng: random.Random | None = None,
     growth_origin: Iterable[float] | None = None,
     plane_normal: Sequence[float] | None = None,
 ) -> List[str]:
@@ -771,7 +771,7 @@ def execute_action(
             budget += daughters * (ceil(extent / min(LENGTHS)) + 1)
             if budget > MAX_NODES:
                 raise ValueError(f"requested growth exceeds the {MAX_NODES}-sample generation budget")
-    generator = random.Random(seed)
+    generator = rng if rng is not None else random.Random(seed)
     radius_applied = False
 
     # Daughter paths inherit the parent tip radius.  Apply a requested parent

@@ -20,25 +20,27 @@ def _read(path: Path) -> Morphology:
     return parse_swc(_read_text(path))
 
 
-def _read_text(path: Path) -> str:
+def _read_text(path: Path, *, max_bytes: int | None = None, label: str = "SWC input") -> str:
     """Bounded, descriptor-verified UTF-8 input shared by both interfaces."""
     _check_path(path)
+    if max_bytes is None:
+        max_bytes = MAX_SWC_BYTES
     try:
         descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
         with os.fdopen(descriptor, "rb") as handle:
             before = os.fstat(handle.fileno())
             if not stat.S_ISREG(before.st_mode):
                 raise ValueError("input must be a regular file")
-            if before.st_size > MAX_SWC_BYTES:
-                raise ValueError(f"SWC input exceeds {MAX_SWC_BYTES} bytes")
-            data = handle.read(MAX_SWC_BYTES + 1)
+            if before.st_size > max_bytes:
+                raise ValueError(f"{label} exceeds {max_bytes} bytes")
+            data = handle.read(before.st_size + 1)
             after = os.fstat(handle.fileno())
             if (before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
                 after.st_size, after.st_mtime_ns, after.st_ctime_ns
             ):
                 raise ValueError("input changed while it was being read")
-        if len(data) > MAX_SWC_BYTES:
-            raise ValueError(f"SWC input exceeds {MAX_SWC_BYTES} bytes")
+        if len(data) != before.st_size:
+            raise ValueError(f"{label} changed while it was being read")
         return data.decode("utf-8")
     except UnicodeError as exc:
         raise ValueError("input must be valid UTF-8") from exc
@@ -54,6 +56,18 @@ def _check_path(path: Path) -> None:
         raise ValueError("path must name a file")
 
 
+def _open_output_directory(path: Path) -> int:
+    directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        info = os.fstat(directory)
+        if info.st_uid not in {0, os.geteuid()} or (info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX):
+            raise ValueError("output directory must be owner-controlled or protected by the sticky bit")
+        return directory
+    except BaseException:
+        os.close(directory)
+        raise
+
+
 def _write_new(path: Path, text: str, *, swc_digest: str | None = None,
                overwrite: bool = False) -> None:
     """Verify a private temporary artifact, then atomically publish without replacement."""
@@ -63,13 +77,7 @@ def _write_new(path: Path, text: str, *, swc_digest: str | None = None,
     directory = None
     temporary = None
     try:
-        directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-        directory_stat = os.fstat(directory)
-        if directory_stat.st_uid not in {0, os.geteuid()} or (
-            directory_stat.st_mode & 0o022
-            and not directory_stat.st_mode & stat.S_ISVTX
-        ):
-            raise ValueError("output directory must be owner-controlled or protected by the sticky bit")
+        directory = _open_output_directory(path.parent)
         candidate = ".remod-" + secrets.token_hex(16) + ".tmp"
         descriptor = os.open(
             candidate, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,

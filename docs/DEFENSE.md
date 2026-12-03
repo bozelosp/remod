@@ -65,7 +65,9 @@ an explicit total and truncation flag.
 | Coordinates, radii, results | Finite binary64; radii positive | Explicit rejection of unrepresentable geometry |
 | Studio selected edit work | 2,000,000 sample visits | Bounds repeated subtree transformations |
 | Radial shells / work | 10,000 / 200,000 weighted units per profile call | Bounded exact arithmetic and partitions |
-| HTTP body / JSON depth | 24 MiB / 8 levels | Bounds framing and decoded payload |
+| JSON request / depth | 24 MiB / 8 levels | Bounds framing and decoded payload |
+| Cohort cache recovery | 64 MiB total SWC text, 16 MiB per file | One newline-delimited JSON record is decoded at a time |
+| Published cohort JSON | 256 MiB per document | The analyzer and plotter enforce the same report limit |
 | HTTP connections / computations | 8 / 2 | Bounds threads and concurrent scientific work |
 | Connection I/O timeout | 5 seconds | Releases stalled body/header readers and writers |
 | Files in browser/request | 128 | Bounds batch and cohort fan-out |
@@ -108,16 +110,19 @@ The shared writer creates an exclusive mode-0600 temporary file in a pinned
 destination directory, flushes/fsyncs, compares actual bytes, and reparses SWC
 against its expected canonical digest before publication. Kernel commands never
 replace an existing output. Studio edits require explicit `--force` to replace
-a regular single-link destination; input/output aliases are rejected. Generated
-Studio reports/plots atomically replace regular single-link report files when
-rerun. Symlink/hardlink replacement and non-atomic fallbacks are not allowed.
+a regular single-link destination; input/output aliases are rejected. The
+analyzer pins both JSON reports to one run and atomically switches a managed
+directory pointer under a POSIX directory lock. Existing regular reports are
+preserved on first use. Unrelated links are rejected. The plotter resolves the
+run once and replaces individual regular SVG files atomically.
 Browser downloads instead use the browser's save policy.
 
 Handled failures remove the operation's owned temporary file. A hard kill or
 power loss may leave a private temporary file. After atomic publication, a
 complete output can survive a directory-fsync or receipt-delivery failure.
-A batch of reports/plots is not a multi-file transaction. Verify surviving
-artifacts before retrying. Filesystem durability depends on its fsync semantics.
+A set of SVG figures can be partially rendered after interruption. A completed
+JSON run remains available through its printed paths. Repeating identical input
+reuses the run. Filesystem durability depends on its fsync semantics.
 
 SWC comments are preserved metadata, not anonymized data. Review them before
 sharing. Digests identify content, not authenticity or biological validity.

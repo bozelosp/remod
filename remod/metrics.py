@@ -335,6 +335,10 @@ def _extend_sum(state: tuple[float, float], value: float) -> tuple[float, float]
     return updated, fsum((correction, residual))
 
 
+class RadialCapacityError(ValueError):
+    """This morphology requires wider shells or a smaller input."""
+
+
 def _radial_profile(
     morphology: Morphology,
     edges: Sequence[dict[str, object]],
@@ -372,7 +376,7 @@ def _radial_profile(
             if bound_q * bound_q >= extent_squared:
                 break
         else:
-            raise ValueError(
+            raise RadialCapacityError(
                 f"radial analysis requires more than {_MAX_RADIAL_SHELLS} shells"
             )
     shell_count = len(bounds)
@@ -392,7 +396,7 @@ def _radial_profile(
         weight = max(1, (bits + 63) // 64) ** 2
         work += (1 + len(indices)) * weight
         if work > _MAX_RADIAL_WORK:
-            raise ValueError(
+            raise RadialCapacityError(
                 f"radial analysis exceeds {_MAX_RADIAL_WORK} work units; "
                 "use a larger step or smaller morphology"
             )

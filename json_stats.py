@@ -27,6 +27,9 @@ from swc_parser import ParsedMorphology, parse_swc_file
 DEFAULT_SHOLL_STEP = 20.0
 
 
+MEASUREMENT_SCHEMA = "remod.morphometry.v2"
+
+
 def _finite_number(value: object) -> bool:
     return (
         isinstance(value, Real)
@@ -63,7 +66,9 @@ def _metric_supported(measurement: Mapping[str, object], metric: str) -> bool:
     """Exclude explicitly unavailable profiles rather than treating them as zero."""
 
     capability_name = None
-    if metric.startswith("sholl_"):
+    if metric in {"all_arbor_total_length", "all_arbor_total_area", "all_arbor_total_volume"}:
+        capability_name = "generic_arbor_geometry"
+    elif metric.startswith("sholl_"):
         capability_name = "soma_centered_sholl"
     elif metric.startswith("radial_"):
         capability_name = "root_centered_radial_profile"
@@ -96,6 +101,7 @@ def _metric_supported(measurement: Mapping[str, object], metric: str) -> bool:
 
 def summarize_statistics(
     results: Mapping[str, Mapping[str, object]],
+    *, radial_bins_comparable: bool = True,
 ) -> dict[str, object]:
     """Aggregate scalar and one-dimensional measurements across morphologies."""
 
@@ -105,9 +111,11 @@ def summarize_statistics(
     if len(schemas) > 1:
         raise ValueError("cohort measurement conventions differ; reanalyze the source SWCs together")
     steps = {item.get("sholl_step") for item in measurements}
+    radial_bins_comparable = radial_bins_comparable and len(steps) <= 1
     metric_names = sorted({key for values in measurements for key in values})
     scalar_metrics: dict[str, object] = {}
     distribution_metrics: dict[str, object] = {}
+    distribution_sample_counts: dict[str, int] = {}
     capability_names = sorted(
         {
             name
@@ -132,7 +140,7 @@ def summarize_statistics(
     }
 
     for metric in metric_names:
-        if metric.startswith(("sholl_", "radial_")) and len(steps) > 1:
+        if metric.startswith(("sholl_", "radial_")) and not radial_bins_comparable:
             continue
         values = [
             item[metric]
@@ -162,15 +170,17 @@ def summarize_statistics(
                 observations = [float(value[key]) for value in mappings if key in value]
             bins[str(key)] = _describe(observations)
         distribution_metrics[metric] = bins
+        distribution_sample_counts[metric] = len(mappings)
 
     return {
         "measurement_schema": next(iter(schemas), None),
-        "radial_bins_comparable": len(steps) <= 1,
+        "radial_bins_comparable": radial_bins_comparable,
         "file_count": len(file_names),
         "files": file_names,
         "capability_counts": capability_counts,
         "scalar_metrics": scalar_metrics,
         "distribution_metrics": distribution_metrics,
+        "distribution_sample_counts": distribution_sample_counts,
     }
 
 
@@ -227,7 +237,7 @@ def compute_statistics_for_morphology(
     median_diameters = {root: all_median_diameters[root] for root in parsed.dendrite_roots}
 
     results: dict[str, object] = {
-        "measurement_schema": "remod.morphometry.v2",
+        "measurement_schema": MEASUREMENT_SCHEMA,
         "coordinate_unit": "unspecified",
         "analysis_origin": "soma" if parsed.root_is_soma else "reconstruction_root",
         "root_is_soma": parsed.root_is_soma,

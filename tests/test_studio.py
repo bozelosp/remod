@@ -181,7 +181,8 @@ class LocalHTTPTests(unittest.TestCase):
         connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=2)
         request_headers = {"Host": self.host}
         if body is not None:
-            body = json.dumps(body)
+            if not isinstance(body, bytes):
+                body = json.dumps(body)
             request_headers.update({"Content-Type": "application/json", "X-Remod-Request": "1"})
         request_headers.update(headers or {})
         try:
@@ -209,6 +210,8 @@ class LocalHTTPTests(unittest.TestCase):
             self.assertEqual(headers["Content-Security-Policy"], ui.CSP)
             self.assertEqual(headers["X-Frame-Options"], "DENY")
             self.assertNotIn("Server", headers)
+        with patch.object(ui, "_read_text", side_effect=ValueError("asset changed on disk")):
+            self.assertEqual(self.request(path="/app.js")[2], self.server.assets["/app.js"][0])
 
     def test_host_origin_metadata_and_method_boundary(self):
         for headers in ({"Host": "evil.invalid"}, {"Origin": "https://evil.invalid"}, {"Origin": "null"}, {"Sec-Fetch-Site": "cross-site"}):
@@ -258,6 +261,41 @@ class LocalHTTPTests(unittest.TestCase):
         self.assertEqual(status, 500)
         self.assertNotIn(b"secret", body)
         self.assertNotIn(b"/private", body)
+
+    def test_cohorts_recover_evicted_sources_and_exclude_mixed_shells(self):
+        members, records = [], []
+        for group, step in (("A", 10), ("B", 20)):
+            name = group + ".swc"
+            status, _, raw = self.request("POST", "/api/workspace", {"sholl_step": step, "files": [{"name": name, "content": CELL}]})
+            self.assertEqual(status, 200)
+            member = {"name": name, "group": group, "analysis_id": json.loads(raw)["files"][0]["analysis_id"]}
+            members.append(member)
+            records.append({**member, "content": CELL, "sholl_step": step})
+        _, _, original = self.request("POST", "/api/groups", {"files": members})
+        groups = json.loads(original)["groups"]
+        for summary in groups.values():
+            self.assertFalse(summary["radial_bins_comparable"])
+            self.assertNotIn("sholl_all_length", summary["distribution_metrics"])
+            self.assertIn("all_total_length", summary["scalar_metrics"])
+        # A cache smaller than one analysis exercises eviction during recovery.
+        with patch.object(ui, "ANALYSIS_CACHE", AnalysisCache(max_bytes=1)):
+            status, _, missing = self.request("POST", "/api/groups", {"files": members})
+            self.assertEqual(status, 409)
+            self.assertEqual(set(json.loads(missing)["missing_ids"]), {item["analysis_id"] for item in members})
+            encoded = "\n".join(json.dumps(item) for item in records).encode()
+            status, _, recovered = self.request("POST", "/api/groups", encoded, {"Content-Type": "application/x-ndjson"})
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(recovered)["groups"], groups)
+
+    def test_workspace_marks_retryable_radial_capacity_and_previews_axon_tip(self):
+        axon = "1 1 0 0 0 1 -1\n2 2 10 0 0 1 1"
+        status, _, body = self.request("POST", "/api/workspace", {"sholl_step": 0.0001, "files": [{"name": "axon.swc", "content": axon}]})
+        self.assertEqual(status, 400)
+        self.assertEqual(json.loads(body)["code"], "radial_capacity")
+        status, _, body = self.request("POST", "/api/remodel", {"name": "axon.swc", "content": axon,
+                                      "options": {"who": "all_axons", "action": "shrink", "amount": 10}})
+        self.assertEqual(status, 200)
+        self.assertFalse(any("nonterminal" in warning for warning in json.loads(body)["warnings"]))
 
     def test_exact_json_fractional_seed_is_not_rounded_into_an_integer(self):
         body = json.dumps({"name": "cell.swc", "content": CELL, "options": {"action": "none", "radius_change": 10, "seed": "EXACT_SEED"}}).replace('"EXACT_SEED"', "1.0000000000000001").encode()
