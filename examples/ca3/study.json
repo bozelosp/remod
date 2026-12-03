@@ -1,0 +1,1238 @@
+{
+  "schema": "remod.reference.v1",
+  "id": "ca3",
+  "title": "CA3 dendritic retraction",
+  "description": "25 rat hippocampal CA3 reconstructions. The experimental comparison used long-shaft CA3 cells from separate rats.",
+  "unit": "µm",
+  "unit_source": "NeuroMorpho standardized reconstructions and REMOD paper tables",
+  "shell_width": 50,
+  "sources": {
+    "paper": "https://doi.org/10.3389/fnana.2015.00156",
+    "thesis": "https://www.didaktorika.gr/eadd/handle/10442/57328",
+    "experiment": "https://doi.org/10.1523/JNEUROSCI.22-15-06810.2002"
+  },
+  "experimental_statistic": "mean",
+  "experimental_sample_sizes": {
+    "control": 50,
+    "stress": 45
+  },
+  "archived_measurement": "Relative change of cohort means. Historical regional branch-point means use half the archived per-cell counts. Current REMOD counts distinct fork nodes.",
+  "endpoint_order": [
+    "apical_length",
+    "basal_length",
+    "apical_forks",
+    "basal_forks"
+  ],
+  "endpoints": {
+    "apical_length": {
+      "label": "Apical length",
+      "unit": "µm",
+      "experimental_before": 2113,
+      "experimental_after": 1498,
+      "experimental_change_pct": -29,
+      "printed_before": 5471,
+      "printed_after": 3922,
+      "printed_change_pct": -28.31
+    },
+    "basal_length": {
+      "label": "Basal length",
+      "unit": "µm",
+      "experimental_before": 1827,
+      "experimental_after": 1527,
+      "experimental_change_pct": -16,
+      "printed_before": 4302,
+      "printed_after": 3623,
+      "printed_change_pct": -15.78
+    },
+    "apical_forks": {
+      "label": "Apical branch points",
+      "unit": "count",
+      "experimental_before": 14.7,
+      "experimental_after": 10.2,
+      "experimental_change_pct": -31,
+      "printed_before": 31.14,
+      "printed_after": 21.18,
+      "printed_change_pct": -31.98
+    },
+    "basal_forks": {
+      "label": "Basal branch points",
+      "unit": "count",
+      "experimental_before": 16.2,
+      "experimental_after": 13.6,
+      "experimental_change_pct": -16,
+      "printed_before": 29.22,
+      "printed_after": 24.62,
+      "printed_change_pct": -15.74
+    }
+  },
+  "recipes": {
+    "published": {
+      "label": "Published CA3 retraction",
+      "steps": [
+        {
+          "who": "random_apical",
+          "action": "remove",
+          "random_ratio": 17
+        },
+        {
+          "who": "random_apical",
+          "action": "shrink",
+          "random_ratio": 10,
+          "amount": 18
+        },
+        {
+          "who": "random_basal",
+          "action": "remove",
+          "random_ratio": 15
+        },
+        {
+          "who": "random_basal",
+          "action": "shrink",
+          "random_ratio": 5,
+          "amount": 5
+        }
+      ]
+    },
+    "batch_2015": {
+      "label": "2015 batch script · two apical pruning passes",
+      "steps": [
+        {
+          "who": "random_apical",
+          "action": "remove",
+          "random_ratio": 17
+        },
+        {
+          "who": "random_apical",
+          "action": "remove",
+          "random_ratio": 19
+        },
+        {
+          "who": "random_apical",
+          "action": "shrink",
+          "random_ratio": 10,
+          "amount": 18
+        },
+        {
+          "who": "random_basal",
+          "action": "remove",
+          "random_ratio": 15
+        },
+        {
+          "who": "random_basal",
+          "action": "shrink",
+          "random_ratio": 5,
+          "amount": 5
+        }
+      ],
+      "source": {
+        "revision": "8cbb87fe75ae17f3e37be8a3aa7a0be8a5ac85b4",
+        "path": "ca3_automate.py",
+        "sha256": "cd419aaa6f117b22f3f5d4c349daf2a6d1379cb73f77d15dd6c89f7ae8210d25"
+      },
+      "interpretation": "The 2015 workflow invokes a second 19% apical removal after the 17% pass on this roster. Exact historical output geometries and random draws are unresolved."
+    }
+  },
+  "cells": {
+    "11199101.CNG": {
+      "archive": "Claiborne",
+      "accession": "NMO_00451",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "8ea737c6b434efd678466bab0ffb32eccfccfa6052d085226d1edc7ec6d1e3ee",
+        "original_sha256": "e5b252106909eae2218608a51ee52d18c8ddd9becc5b2393a662be5a944edb55"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          7355.43645553,
+          5059.90921909
+        ],
+        "basal_length": [
+          3899.63647821,
+          3316.58976058
+        ],
+        "apical_forks": [
+          36.5,
+          25.5
+        ],
+        "basal_forks": [
+          26.5,
+          22.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 37,
+        "forks": 36
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          37,
+          26
+        ],
+        "basal": [
+          28,
+          24
+        ]
+      }
+    },
+    "2109201.CNG": {
+      "archive": "Claiborne",
+      "accession": "NMO_00452",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "2a00d67f69e3b95e2b2b270b4f88f0a340a2cba422c08a5e8ec05b4b582a95ab",
+        "original_sha256": "a454df7d84d883949ad2cfab05618c40efdefc217f07342e4514d91f64d0c0f8"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          3167.01590115,
+          2268.37861346
+        ],
+        "basal_length": [
+          5904.98458196,
+          4891.3916659
+        ],
+        "apical_forks": [
+          18.5,
+          13.5
+        ],
+        "basal_forks": [
+          42.5,
+          35.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 19,
+        "forks": 18
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          19,
+          14
+        ],
+        "basal": [
+          45,
+          38
+        ]
+      }
+    },
+    "2189202.CNG": {
+      "archive": "Claiborne",
+      "accession": "NMO_00454",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "af3809c4ecee6508b428ed75951fa8fff86460b078cb7ee9ddd351f50a3cd2ca",
+        "original_sha256": "4ab06d5d5eec6511c608073b1258cb78cc52da87dc089001532e9654b47d7972"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          4688.87257725,
+          3211.59105498
+        ],
+        "basal_length": [
+          5472.67810407,
+          4649.36420379
+        ],
+        "apical_forks": [
+          17.5,
+          11.5
+        ],
+        "basal_forks": [
+          33.0,
+          28.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 18,
+        "forks": 17
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          18,
+          12
+        ],
+        "basal": [
+          35,
+          30
+        ]
+      }
+    },
+    "960824c.CNG": {
+      "archive": "Jaffe",
+      "accession": "NMO_00815",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "2e90e592ad72fde38cc7b702c09513080f18e57d57267c68dd98efb01176cb39",
+        "original_sha256": "25a8d7c8a5e0e5123f6e6072a779522349e87341f06f414ff1655272813bfa24"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          4690.08948632,
+          3472.23689421
+        ],
+        "basal_length": [
+          3034.3915388,
+          2469.21347735
+        ],
+        "apical_forks": [
+          22.5,
+          14.5
+        ],
+        "basal_forks": [
+          26.0,
+          22.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 23,
+        "forks": 22
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          23,
+          15
+        ],
+        "basal": [
+          28,
+          24
+        ]
+      }
+    },
+    "960924b.CNG": {
+      "archive": "Jaffe",
+      "accession": "NMO_00817",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "d2abd2d09780235dfed9d9e5c35542e3c82549fca121cd41b4b28abf286f93ce",
+        "original_sha256": "950100dd2947f2cd56554fc6803b53c7a4b1cfa4be7260de095930231395e816"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5373.80561819,
+          4044.55482247
+        ],
+        "basal_length": [
+          2090.21685206,
+          1804.76623985
+        ],
+        "apical_forks": [
+          34.5,
+          22.5
+        ],
+        "basal_forks": [
+          16.5,
+          13.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 35,
+        "forks": 34
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          35,
+          23
+        ],
+        "basal": [
+          17,
+          14
+        ]
+      }
+    },
+    "c11471.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00208",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "daf2b691bbe90234345f60c62022cf1f7d905801050b27ffe8e583aa778668cc",
+        "original_sha256": "6e19fd03582d329c8cf0ed7e479f82238af932f1ae164d02ed01c44185dc7678"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          3558.33406604,
+          2493.59365828
+        ],
+        "basal_length": [
+          5129.14190034,
+          4279.11681599
+        ],
+        "apical_forks": [
+          19.5,
+          13.5
+        ],
+        "basal_forks": [
+          36.5,
+          30.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 20,
+        "forks": 19
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          20,
+          14
+        ],
+        "basal": [
+          38,
+          32
+        ]
+      }
+    },
+    "c12873.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00205",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "51fd95cbc350486f6e7ae2152962d9c3a77ab997d112e84fc7ffdf52118617dc",
+        "original_sha256": "656a9b50c4307de36b98a325a78b33e81d52131e04004e25b98aaaf4c5103c06"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6564.3814513,
+          4699.62737382
+        ],
+        "basal_length": [
+          2571.80412076,
+          2216.89925533
+        ],
+        "apical_forks": [
+          44.5,
+          29.5
+        ],
+        "basal_forks": [
+          16.5,
+          13.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 46,
+        "forks": 43
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          46,
+          31
+        ],
+        "basal": [
+          18,
+          15
+        ]
+      }
+    },
+    "c12877.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00204",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "28fefe49b416cce2c761ab70a9104821bf59434f265a7fac9d0eace8fa9f489e",
+        "original_sha256": "9301d6a16e794657159d4dc787fce79839aa21bb1d4511bd6b481d44b376b5c1"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          7923.54740396,
+          5906.30477908
+        ],
+        "basal_length": [
+          3298.32345461,
+          2774.19103971
+        ],
+        "apical_forks": [
+          46.0,
+          31.0
+        ],
+        "basal_forks": [
+          19.5,
+          16.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 47,
+        "forks": 45
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          47,
+          32
+        ],
+        "basal": [
+          21,
+          18
+        ]
+      }
+    },
+    "c12973.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00202",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "e49613b267d1e216f424852ab3c8d9618361608c13d2e330c51706bee4ded937",
+        "original_sha256": "4df4840025a73c4304a960e38972ee336a69119d21682764bf16f8c9bb406884"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          2940.87127204,
+          2112.19044332
+        ],
+        "basal_length": [
+          4708.17769866,
+          3995.81039514
+        ],
+        "apical_forks": [
+          25.0,
+          17.0
+        ],
+        "basal_forks": [
+          34.5,
+          29.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 26,
+        "forks": 24
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          26,
+          18
+        ],
+        "basal": [
+          36,
+          31
+        ]
+      }
+    },
+    "c30573.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00199",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "e98a675254af74af5d34bf11ad0d1027a4ac3fc1017e6c1f75d1e26b9a01f8f2",
+        "original_sha256": "4516df9521d4cc7ba815be326bb778fb023556c1a0d4008e24d933a8ff2b9ad0"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6841.88208486,
+          5154.45096945
+        ],
+        "basal_length": [
+          5630.0461237,
+          4681.15950292
+        ],
+        "apical_forks": [
+          34.0,
+          23.0
+        ],
+        "basal_forks": [
+          38.5,
+          32.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 35,
+        "forks": 33
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          35,
+          24
+        ],
+        "basal": [
+          40,
+          34
+        ]
+      }
+    },
+    "c31162.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00198",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "d45846c02599811bceb55d850d143ac4f4239ae9fc6551384aee41878f2cdaf6",
+        "original_sha256": "50de85719c47aa31bf6d09e6875dd4b15f94c93dd8431b59011140e4c57cd867"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6552.34923196,
+          4806.36805575
+        ],
+        "basal_length": [
+          5067.71903096,
+          4382.52235153
+        ],
+        "apical_forks": [
+          34.5,
+          23.5
+        ],
+        "basal_forks": [
+          31.5,
+          26.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 36,
+        "forks": 33
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          36,
+          25
+        ],
+        "basal": [
+          33,
+          28
+        ]
+      }
+    },
+    "c53063.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00219",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "042273afaa230889e11b7d6946159142ce3c353786d2cd1d668f8314b3c25a66",
+        "original_sha256": "2edcd62ea429eb074f58d5d28b702c1815af6a441ff9cdf8b2fcbc88ead61cf9"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          4387.48548036,
+          3045.67534401
+        ],
+        "basal_length": [
+          4517.57097382,
+          3878.9733071
+        ],
+        "apical_forks": [
+          31.5,
+          21.5
+        ],
+        "basal_forks": [
+          36.0,
+          31.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 32,
+        "forks": 31
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          32,
+          22
+        ],
+        "basal": [
+          37,
+          32
+        ]
+      }
+    },
+    "c60361.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00218",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "3608e2bb5949cc8c078261bff8997e3322b8785b90df40c26980ba7929d3b671",
+        "original_sha256": "47bae13d793432d327499c59a9e2f81dc0e04c15138617e89bda691c002bd801"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6513.59282549,
+          4511.10995892
+        ],
+        "basal_length": [
+          4957.9947041,
+          4027.86356668
+        ],
+        "apical_forks": [
+          38.5,
+          25.5
+        ],
+        "basal_forks": [
+          35.5,
+          29.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 39,
+        "forks": 38
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          39,
+          26
+        ],
+        "basal": [
+          38,
+          32
+        ]
+      }
+    },
+    "c60463.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00217",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "47a9daeeb6f4c7373d61e5f5720d9a888cb9e9dbc71335d4a1dedd3c0d5d0e9f",
+        "original_sha256": "3d22ca194594517ad33cd1ae2f74816ac2296ff7d94616697ecf3bad8eaad2ee"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          4712.43304419,
+          2965.25602549
+        ],
+        "basal_length": [
+          5082.90950613,
+          4280.09337645
+        ],
+        "apical_forks": [
+          27.5,
+          18.5
+        ],
+        "basal_forks": [
+          36.0,
+          30.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 28,
+        "forks": 27
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          28,
+          19
+        ],
+        "basal": [
+          38,
+          32
+        ]
+      }
+    },
+    "c62563.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00216",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "cb87c26576d2e1d9113fb2304174ed602c335ae552fa2d7db0dbc09af933d29c",
+        "original_sha256": "6d92855df3ce3d80299ba87dc284b59092f241ef0fdc2cfe2415785b6526637f"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6613.25151288,
+          5062.13440115
+        ],
+        "basal_length": [
+          6040.54562959,
+          4925.4869164
+        ],
+        "apical_forks": [
+          31.5,
+          22.5
+        ],
+        "basal_forks": [
+          46.0,
+          39.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 32,
+        "forks": 31
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          32,
+          23
+        ],
+        "basal": [
+          48,
+          41
+        ]
+      }
+    },
+    "c73164.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00215",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "c97520c93065132897005bef0fa52fcc497288d36ffd88aa334b7a14a9e9c8cd",
+        "original_sha256": "82ab5b65e2637aceccfb51f7d9a912f4d9c80aeb92bfbf234bab859d670df843"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6542.24777128,
+          4573.07456625
+        ],
+        "basal_length": [
+          5085.11782963,
+          4205.59501938
+        ],
+        "apical_forks": [
+          41.5,
+          27.5
+        ],
+        "basal_forks": [
+          33.5,
+          28.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 42,
+        "forks": 41
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          42,
+          28
+        ],
+        "basal": [
+          36,
+          31
+        ]
+      }
+    },
+    "c80764.CNG": {
+      "archive": "Amaral",
+      "accession": "NMO_00213",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "0edf87b3894ce92b4a38944185f8288cd3d23852f9229bbd4f396a84584ab78c",
+        "original_sha256": "c2f89c3b153f9d0590493d02b93cffe4f9347cb416b45cc4d7ce9b2f67211d27"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5267.20940162,
+          3661.84223031
+        ],
+        "basal_length": [
+          4730.61437737,
+          4111.60757583
+        ],
+        "apical_forks": [
+          31.0,
+          22.0
+        ],
+        "basal_forks": [
+          32.0,
+          27.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 32,
+        "forks": 30
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          32,
+          23
+        ],
+        "basal": [
+          33,
+          28
+        ]
+      }
+    },
+    "cell1-3a-CA3.CNG": {
+      "archive": "Pozzo-Miller",
+      "accession": "NMO_06150",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "22d3b059842d3b23bc7f7d69bc7b4cef6de32765f7db1cb8a76e77b4ec209d03",
+        "original_sha256": "5f5932949f305070a3bcd6c9694d881f080f328b5d24644bc9fa74ec87c36a91"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6900.25221813,
+          4532.34233681
+        ],
+        "basal_length": [
+          2681.76200155,
+          2354.01480756
+        ],
+        "apical_forks": [
+          41.5,
+          27.5
+        ],
+        "basal_forks": [
+          19.5,
+          16.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 42,
+        "forks": 41
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          42,
+          28
+        ],
+        "basal": [
+          23,
+          20
+        ]
+      }
+    },
+    "cell2-3a-CA3.CNG": {
+      "archive": "Pozzo-Miller",
+      "accession": "NMO_06163",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "0ecf6838d4d5c3f3968f5277f638be8ec2f48e51a090adc0559ef7f219f35ef8",
+        "original_sha256": "107f3384fda37b0384d4a9f274de2113262ab1b2067f195d8ddca2142bf62a74"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5462.80666426,
+          3929.60546995
+        ],
+        "basal_length": [
+          2317.95579215,
+          1852.99470607
+        ],
+        "apical_forks": [
+          29.5,
+          20.5
+        ],
+        "basal_forks": [
+          14.0,
+          12.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 30,
+        "forks": 29
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          30,
+          21
+        ],
+        "basal": [
+          15,
+          13
+        ]
+      }
+    },
+    "cell3zr.CNG": {
+      "archive": "Barrionuevo",
+      "accession": "NMO_00681",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "87cd1e6e77e15fed7834e092e5150b2902b34d2eebef1026fcca68797e71b061",
+        "original_sha256": "07530e4458ef5facf20c864118bebf42686d3fa269e54ac2db2916e177d2d5d7"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5749.68511832,
+          4047.30697549
+        ],
+        "basal_length": [
+          4052.53291682,
+          3397.13629114
+        ],
+        "apical_forks": [
+          27.5,
+          18.5
+        ],
+        "basal_forks": [
+          21.5,
+          18.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 28,
+        "forks": 27
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          28,
+          19
+        ],
+        "basal": [
+          23,
+          20
+        ]
+      }
+    },
+    "cell4zr.CNG": {
+      "archive": "Barrionuevo",
+      "accession": "NMO_00682",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "4af4d9731b47b4f10f0c3818a082c6d6dd341db5e968132c2e28c78f13ab5f70",
+        "original_sha256": "5057f62935278006ba560d121170ce4b118be6246e3257f81212a5ef778fc8fa"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5168.67952609,
+          3925.68304957
+        ],
+        "basal_length": [
+          4331.18669244,
+          3671.75425932
+        ],
+        "apical_forks": [
+          32.0,
+          22.0
+        ],
+        "basal_forks": [
+          29.5,
+          24.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 33,
+        "forks": 31
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          33,
+          23
+        ],
+        "basal": [
+          31,
+          26
+        ]
+      }
+    },
+    "cell6zr.CNG": {
+      "archive": "Barrionuevo",
+      "accession": "NMO_00684",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "e20e216a63c8ac58da2605bc12b32fd9cfeba34903b0243397f9c341e266a7fd",
+        "original_sha256": "c2eb9b0c426b55809222e20130a92503ed568c8be0abae5e681afdfd293ab7b6"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          5506.0101201,
+          4214.16416486
+        ],
+        "basal_length": [
+          4747.27708347,
+          4030.40799544
+        ],
+        "apical_forks": [
+          38.0,
+          27.0
+        ],
+        "basal_forks": [
+          31.5,
+          26.5
+        ]
+      },
+      "apical_topology": {
+        "tips": 39,
+        "forks": 37
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          39,
+          28
+        ],
+        "basal": [
+          33,
+          28
+        ]
+      }
+    },
+    "cell8zr.CNG": {
+      "archive": "Barrionuevo",
+      "accession": "NMO_00686",
+      "species": "rat",
+      "strain": "Sprague-Dawley",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "186456f05b96ebf2a63c5cd8be8efb0df3322c1715178e792ed5f1ea74f6c531",
+        "original_sha256": "03d7d912edd45b85f1cb63419fb949584a64415e290607647497cccd735c6e1b"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          6197.23925077,
+          4735.76579942
+        ],
+        "basal_length": [
+          3278.57049341,
+          2855.53005259
+        ],
+        "apical_forks": [
+          32.0,
+          22.0
+        ],
+        "basal_forks": [
+          25.0,
+          21.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 33,
+        "forks": 31
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          33,
+          23
+        ],
+        "basal": [
+          27,
+          23
+        ]
+      }
+    },
+    "l22.CNG": {
+      "archive": "Turner",
+      "accession": "NMO_00186",
+      "species": "rat",
+      "strain": "Fischer 344",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "8994d5c101c98fde9041d4ba527636a00193fd3b8d563acc0afa104d7936bb74",
+        "original_sha256": "0650a6f75fd0279e2b53c37c74b08dd55badc668e8f6a6825c4856ec6a5eda7e"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          4169.26404581,
+          2925.4201099
+        ],
+        "basal_length": [
+          4519.43536627,
+          3961.07842195
+        ],
+        "apical_forks": [
+          21.0,
+          14.0
+        ],
+        "basal_forks": [
+          26.0,
+          22.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 22,
+        "forks": 21
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          22,
+          15
+        ],
+        "basal": [
+          28,
+          24
+        ]
+      }
+    },
+    "l71.CNG": {
+      "archive": "Turner",
+      "accession": null,
+      "species": "rat",
+      "strain": "Fischer 344",
+      "source_condition": null,
+      "integrity": null,
+      "metadata_source": "Archival SWC header. Standalone accession unresolved.",
+      "control_file": {
+        "sha256": "7432189d119ce876f0b1271366a7f062a071f5918aed714f525661d6dcc3a1dc",
+        "original_sha256": "7dd1933fdf5646337198c8a3953569ecc90984c880833cf70079d2f192295647"
+      },
+      "archived_measurements": {
+        "apical_length": [
+          3945.83578789,
+          2685.16621286
+        ],
+        "basal_length": [
+          4401.117128,
+          3573.23441464
+        ],
+        "apical_forks": [
+          22.5,
+          15.5
+        ],
+        "basal_forks": [
+          23.0,
+          19.0
+        ]
+      },
+      "apical_topology": {
+        "tips": 23,
+        "forks": 22
+      },
+      "archived_terminal_counts": {
+        "apical": [
+          23,
+          16
+        ],
+        "basal": [
+          24,
+          20
+        ]
+      }
+    }
+  }
+}

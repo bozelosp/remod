@@ -8,6 +8,7 @@ from decimal import Decimal
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from itertools import chain
 from math import isfinite
 from pathlib import Path
 from threading import BoundedSemaphore
@@ -16,6 +17,7 @@ from urllib.parse import unquote, urlparse
 import webbrowser
 
 from json_stats import summarize_statistics
+from study_runner import STUDIES, load_study, paired_csv, reference, reference_swc, run_study
 from remod.cli import _read_text
 from remod.metrics import RadialCapacityError
 from remod.model import MAX_SWC_BYTES, _finite_token
@@ -27,11 +29,12 @@ from remod_engine import (
 REPOSITORY = Path(__file__).resolve().parent
 UI_ROOT = REPOSITORY / "ui"
 EXAMPLE_ROOT = REPOSITORY / "swc_files"
-# Serve only the two intentional public examples, never arbitrary local SWCs.
+# The workspace examples and reference manifests each declare their own public roster.
 EXAMPLES = ("0-2.CNG.swc", "0-2a.CNG.swc")
 STATIC_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
+    "/studies.js": ("studies.js", "text/javascript; charset=utf-8"),
     "/styles.css": ("styles.css", "text/css; charset=utf-8"),
 }
 MAX_REQUEST_BYTES = 24 * 1024 * 1024
@@ -201,9 +204,13 @@ class RemodHandler(BaseHTTPRequestHandler):
                 return False
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")
+        site = self.headers.get("Sec-Fetch-Site", "none")
+        landing_navigation = (self.command == "GET" and self.path in {"/", "/index.html"}
+                              and self.headers.get("Sec-Fetch-Mode") == "navigate"
+                              and self.headers.get("Sec-Fetch-Dest") == "document")
         if (host not in self.server.hosts
             or (origin is not None and origin != "http://" + host)
-            or self.headers.get("Sec-Fetch-Site", "none") not in {"none", "same-origin"}):
+            or (site not in {"none", "same-origin"} and not landing_navigation)):
             self.send_error(403)
             return False
         if (not self.path.startswith("/") or self.path.startswith("//")
@@ -286,6 +293,8 @@ class RemodHandler(BaseHTTPRequestHandler):
                 self._send(body, content_type)
             elif path == "/api/health":
                 self._json({"status": "ready", "analysis_cache": ANALYSIS_CACHE.info()})
+            elif path == "/api/studies":
+                self._json({name: reference(load_study(name)) for name in STUDIES})
             elif path == "/api/examples":
                 self._json({"files": list(EXAMPLES)})
             elif path.startswith("/api/examples/"):
@@ -300,22 +309,31 @@ class RemodHandler(BaseHTTPRequestHandler):
             self.send_error(500)
 
     def do_POST(self):
-        if self.path not in {"/api/workspace", "/api/remodel", "/api/groups"}:
+        if self.path not in {"/api/workspace", "/api/remodel", "/api/groups", "/api/studies/run", "/api/studies/source"}:
             self.send_error(404)
             return
         acquired = False
         try:
-            restoring = self.path == "/api/groups" and self.headers.get("Content-Type", "").lower() == "application/x-ndjson"
-            request = None if restoring else self._request_json()
+            streaming = self.path in {"/api/groups", "/api/studies/run"} and self.headers.get("Content-Type", "").lower() == "application/x-ndjson"
+            request = None if streaming else self._request_json()
             acquired = self.server.computations.acquire(blocking=False)
             if not acquired:
                 self.send_error(503)
                 return
-            if restoring:
-                self._send_groups(self._cohort_records(), restore=True)
+            if streaming:
+                records = self._cohort_records()
+                if self.path == "/api/groups":
+                    self._send_groups(records, restore=True)
+                else:
+                    first = next(records)
+                    options = first.pop("study_options")
+                    if not isinstance(options, dict) or "files" in options:
+                        raise ValueError("the first record must contain study options")
+                    self._study_run(options, files=chain((first,), records))
                 return
             route = {"/api/workspace": self._workspace,
-                     "/api/remodel": self._remodel, "/api/groups": self._groups}
+                     "/api/remodel": self._remodel, "/api/groups": self._groups,
+                     "/api/studies/run": self._study_run, "/api/studies/source": self._study_source}
             route[self.path](request)
         except TimeoutError:
             self.send_error(408)
@@ -329,6 +347,40 @@ class RemodHandler(BaseHTTPRequestHandler):
         finally:
             if acquired:
                 self.server.computations.release()
+
+    def _study_source(self, request):
+        study = load_study(_text(request["study"], "study"))
+        cell = _text(request["cell"], "cell")
+        kind = _text(request.get("kind", "control"), "file role")
+        self._json({"content": reference_swc(study, cell, kind)})
+
+    def _study_run(self, request, *, files=None):
+        study = load_study(_text(request["study"], "study"))
+        cells = request.get("cells")
+        include = request.get("include_swc", False)
+        if include and (not isinstance(cells, list) or len(cells) != 1):
+            raise ValueError("choose a single cell to inspect its SWC")
+        inputs = None
+        if files is None and "files" in request:
+            files = _files(request)
+        if files is not None:
+            inputs = {}
+            identities = set()
+            for entry in files:
+                name = validate_file_name(entry["name"])
+                if Path(name).suffix.lower() != ".swc":
+                    raise ValueError("expected an SWC file")
+                key = Path(name).stem
+                if key.casefold() in identities:
+                    raise ValueError("duplicate cell identity")
+                identities.add(key.casefold())
+                inputs[key] = _text(entry["content"], "SWC content")
+        report = run_study(
+            study, recipe=request.get("recipe", "published"), custom_steps=request.get("steps"),
+            seed=_optional_number(request.get("seed", 0), integer=True), cells=cells,
+            inputs=inputs, include_swc=include, radial=request.get("radial", False),
+        )
+        self._json({"report": report, "csv": paired_csv(report)})
 
     def _workspace(self, request: dict) -> None:
         files = _files(request)

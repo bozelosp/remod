@@ -11,7 +11,7 @@ from pathlib import Path
 import random
 import sys
 from threading import RLock
-from typing import Sequence
+from typing import Callable, Sequence
 from remod.model import MAX_NODES, MAX_LINE_CHARS, _plain_text
 
 from core_utils import sample_random_dendrites
@@ -25,6 +25,10 @@ from swc_parser import (
     renumber_samples,
     validate_samples,
 )
+
+
+EDIT_RECIPE = "remod.edit.v2"
+SelectionObserver = Callable[[Sequence[int], Sequence[int]], None]
 
 
 @dataclass(frozen=True)
@@ -335,6 +339,7 @@ def _manual_selection(value: str) -> list[int]:
 
 def select_dendrites(
     request: RemodelRequest, parsed: ParsedMorphology, rng: random.Random | None = None,
+    *, on_selection: SelectionObserver | None = None,
 ) -> tuple[list[int], str]:
     """Resolve a request selector to segment-root sample IDs."""
 
@@ -384,6 +389,14 @@ def select_dendrites(
     invalid = sorted(set(targets) - known)
     if invalid:
         raise ValueError(f"unknown arbor segment ID(s): {invalid}")
+    if on_selection is not None:
+        if request.who in random_groups:
+            eligible = sorted(known.intersection(random_groups[request.who][0]))
+        elif request.who == "manual":
+            eligible = sorted(known)
+        else:
+            eligible = targets
+        on_selection(targets, eligible)
     if not targets:
         raise ValueError("the requested selection contains no matching arbor segments")
     return targets, label
@@ -404,7 +417,7 @@ def _edit_header(
     target_lines.append(line)
     values = [
         "# REMOD edited morphology",
-        "# recipe: remod.edit.v2",
+        f"# recipe: {EDIT_RECIPE}",
         f"# source_file: {Path(request.file_name).name}",
         f"# selection: {selector}",
         *target_lines,
@@ -425,6 +438,7 @@ def remodel_text(
     request: RemodelRequest,
     *,
     parsed: ParsedMorphology | None = None,
+    on_selection: SelectionObserver | None = None,
 ) -> RemodelResult:
     """Apply one edit to SWC text and reparse the exact serialized result."""
 
@@ -433,7 +447,7 @@ def remodel_text(
         request = replace(request, seed=random.SystemRandom().getrandbits(53))
     working = parsed if parsed is not None else parse_swc_text(source)
     rng = random.Random(request.seed)
-    targets, selector = select_dendrites(request, working, rng)
+    targets, selector = select_dendrites(request, working, rng, on_selection=on_selection)
     if request.action in {"extend", "branch"}:
         unsupported = sorted(
             root for root in targets if int(working.segments[root][0][1]) not in {3, 4}

@@ -120,15 +120,16 @@ def _edit_file(options, name: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Dispatch the ``analyze`` and ``edit`` subcommands."""
+    """Dispatch the analysis, edit and study commands."""
 
     arguments = list(sys.argv[1:] if argv is None else argv)
     if not arguments or arguments[0] in {"-h", "--help"}:
-        print("Usage: remod_cli.py <analyze|edit> [options]")
+        print("Usage: remod_cli.py <analyze|edit|study> [options]")
         print(
             "\nCommands:\n"
             "  analyze  Compute morphometric statistics\n"
-            "  edit     Edit an SWC morphology"
+            "  edit     Edit an SWC morphology\n"
+            "  study    Recover reference tables or run a paired recipe"
         )
         return 0
 
@@ -138,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
             return analyze_main(subcommand_args)
         if command == "edit":
             return edit_main(subcommand_args)
+        if command == "study":
+            from study_cli import study_main
+            return study_main(subcommand_args)
         print(f"error: unknown command: {command}", file=sys.stderr)
         return 2
     except (OSError, ValueError) as exc:

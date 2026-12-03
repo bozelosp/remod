@@ -17,6 +17,7 @@
       <nav class="mode-nav" aria-label="Workspace modes">
         <button class="mode-button active" data-view="workspace">Workspace</button>
         <button class="mode-button" data-view="compare">Cohorts <span id="compareCount">0 / 0</span></button>
+        <button class="mode-button" data-view="studies">Studies</button>
       </nav>
       <div class="top-actions">
         <span id="workspaceStatus" class="workspace-status"><i></i>Local session</span>
@@ -336,9 +337,44 @@
           </div>
         </div>
       </section>
+      <section id="studiesView" class="studies-view hidden" aria-label="Reference studies">
+        <aside class="study-controls">
+          <h1>Reference studies</h1>
+          <label for="studyChoice">Study</label><select id="studyChoice"></select>
+          <label for="studyRoster">Starting cells</label>
+          <select id="studyRoster"><option value="reference">Published roster</option><option value="workspace">Workspace SWCs</option></select>
+          <label for="studyRecipe">Recipe</label><select id="studyRecipe"></select>
+          <label id="studyCustomLabel" class="hidden" for="studyCustom">Ordered steps (JSON)</label>
+          <textarea id="studyCustom" class="hidden" rows="8" spellcheck="false"></textarea>
+          <label for="studySeed">Study seed</label><input id="studySeed" type="number" step="1" value="0">
+          <label class="study-check"><input id="studyRadial" type="checkbox"> Include paired Sholl profiles</label>
+          <button id="studyRun" type="button" class="button primary">Run cohort</button>
+          <div class="study-cell-control">
+            <label for="studyCell">Inspect one cell</label><select id="studyCell"></select>
+            <button id="studyPreview" type="button" class="button secondary">Preview cell</button>
+          </div>
+          <p id="studyStatus" role="status" aria-live="polite"></p>
+        </aside>
+        <div class="study-main">
+          <header><h2 id="studyTitle">Reference studies</h2><p id="studyDescription"></p></header>
+          <section><h3>Ordered edits</h3><ol id="studySteps"></ol><p id="studyBound"></p></section>
+          <section><h3>Historical results</h3><p id="studyReferenceNote"></p><div id="studyTable" class="study-scroll"></div></section>
+          <section id="studyResults" class="hidden">
+            <div class="study-heading"><h3>Paired cohort results</h3>
+              <div><button id="studyJson" class="button secondary">Export JSON</button>
+              <button id="studyCsv" class="button secondary">Export per-cell CSV</button></div>
+            </div>
+            <p id="studyCounts"></p><div id="studySummary" class="study-scroll"></div>
+            <details id="studyRadialResults" class="hidden"><summary>Radial shells</summary><div id="studyShells" class="study-scroll"></div></details>
+            <h4>Cells</h4><div id="studyRows" class="study-scroll"></div>
+          </section>
+          <section id="studyDetail" class="hidden" aria-label="Cell details"></section>
+        </div>
+      </section>
     </main>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="/app.js" defer></script>
+    <script src="/studies.js" defer></script>
   </body>
 </html>

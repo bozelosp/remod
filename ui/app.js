@@ -331,13 +331,16 @@ async function refreshGroups() {
 }
 
 function renderAll() {
-  const hasFiles = state.files.length > 0; $("#emptyState").classList.toggle("hidden", hasFiles);
-  if (!hasFiles) { $("#workspaceView").classList.add("hidden"); $("#compareView").classList.add("hidden"); return; }
-  switchView(state.view); renderFileList(); renderActive(); renderAssignments(); renderComparison(); updateCounts();
+  switchView(state.view);
+  if (!state.files.length) return;
+  renderFileList(); renderActive(); renderAssignments(); renderComparison(); updateCounts();
 }
 
 function switchView(view) {
   state.view = view; $$(".mode-button").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+  $("#emptyState").classList.toggle("hidden", view === "studies" || state.files.length > 0);
+  $("#studiesView").classList.toggle("hidden", view !== "studies");
+  if (view === "studies") openStudies();
   $("#workspaceView").classList.toggle("hidden", view !== "workspace" || !state.files.length); $("#compareView").classList.toggle("hidden", view !== "compare" || !state.files.length);
   if (view === "compare") requestAnimationFrame(drawComparisonChart); else markViewerDirty();
 }

@@ -203,7 +203,7 @@ class LocalHTTPTests(unittest.TestCase):
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
         with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
             ui._parser().parse_args(["--host", "0.0.0.0"])
-        for path in ("/", "/app.js", "/styles.css"):
+        for path in ("/", "/app.js", "/studies.js", "/styles.css"):
             status, headers, body = self.request(path=path)
             self.assertEqual(status, 200)
             self.assertTrue(body)
@@ -217,6 +217,10 @@ class LocalHTTPTests(unittest.TestCase):
         for headers in ({"Host": "evil.invalid"}, {"Origin": "https://evil.invalid"}, {"Origin": "null"}, {"Sec-Fetch-Site": "cross-site"}):
             self.assertEqual(self.request(headers=headers)[0], 403)
         self.assertEqual(self.request(headers={"Origin": "http://" + self.host, "Sec-Fetch-Site": "same-origin"})[0], 200)
+        navigation = {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document"}
+        self.assertEqual(self.request(path="/", headers=navigation)[0], 200)
+        self.assertEqual(self.request(path="/api/studies", headers=navigation)[0], 403)
+        self.assertEqual(self.request("POST", "/api/studies/run", {"study": "bla"}, navigation)[0], 403)
         for method in ("OPTIONS", "PUT", "DELETE", "HEAD", "TRACE"):
             self.assertEqual(self.request(method=method)[0], 405)
         self.assertEqual(self.request(path="/api/examples/../README.md")[0], 404)
@@ -261,6 +265,30 @@ class LocalHTTPTests(unittest.TestCase):
         self.assertEqual(status, 500)
         self.assertNotIn(b"secret", body)
         self.assertNotIn(b"/private", body)
+
+    def test_reference_study_routes_share_the_recipe_and_accept_workspace_records(self):
+        status, _, catalogue = self.request(path="/api/studies")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(json.loads(catalogue)), {"ca3", "bla"})
+        name = "N-1-1-2-3-R.CNG"
+        options = {"study": "bla", "cells": [name], "include_swc": True, "recipe": "published"}
+        status, _, body = self.request("POST", "/api/studies/run", options)
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual((result["report"]["completed"], result["report"]["source"]), (1, "reference"))
+        self.assertIn(name, result["csv"])
+        before = result["report"]["cells"][0]["swc"]["before"]
+        source = {"study": "bla", "cell": name, "kind": "control"}
+        self.assertEqual(json.loads(self.request("POST", "/api/studies/source", source)[2])["content"], before)
+        source["cell"] = "../" + name
+        self.assertEqual(self.request("POST", "/api/studies/source", source)[0], 400)
+        record = {"name": name + ".swc", "content": before, "study_options": options}
+        status, _, body = self.request("POST", "/api/studies/run", (json.dumps(record) + "\n").encode(),
+                                       {"Content-Type": "application/x-ndjson"})
+        self.assertEqual(status, 200)
+        uploaded = json.loads(body)["report"]
+        self.assertEqual(uploaded["source"], "user")
+        self.assertEqual(uploaded["cells"], result["report"]["cells"])
 
     def test_cohorts_recover_evicted_sources_and_exclude_mixed_shells(self):
         members, records = [], []

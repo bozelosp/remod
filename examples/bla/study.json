@@ -1,0 +1,766 @@
+{
+  "schema": "remod.reference.v1",
+  "id": "bla",
+  "title": "Basolateral amygdala growth",
+  "description": "26 mouse BLA reconstructions from the Lee archive (16 knockout, 10 control). The experimental comparison used separate rat neurons.",
+  "unit": "µm",
+  "unit_source": "NeuroMorpho standardized reconstructions and REMOD paper tables",
+  "shell_width": 20,
+  "sources": {
+    "paper": "https://doi.org/10.3389/fnana.2015.00156",
+    "thesis": "https://www.didaktorika.gr/eadd/handle/10442/57328",
+    "experiment": "https://doi.org/10.1523/JNEUROSCI.22-15-06810.2002"
+  },
+  "experimental_statistic": "median",
+  "experimental_sample_sizes": {
+    "control": 18,
+    "stress": 22
+  },
+  "archived_measurement": "Relative change of cohort means. Historical regional branch-point means use half the archived per-cell counts. Current REMOD counts distinct fork nodes.",
+  "endpoint_order": [
+    "all_length",
+    "all_forks"
+  ],
+  "endpoints": {
+    "all_length": {
+      "label": "Dendritic length",
+      "unit": "µm",
+      "experimental_before": 1330,
+      "experimental_after": 1666,
+      "experimental_change_pct": 25,
+      "printed_before": 4040,
+      "printed_after": 5067,
+      "printed_change_pct": 25.42
+    },
+    "all_forks": {
+      "label": "Dendritic branch points",
+      "unit": "count",
+      "experimental_before": 13.5,
+      "experimental_after": 15,
+      "experimental_change_pct": 11,
+      "printed_before": 25.98,
+      "printed_after": 28.825,
+      "printed_change_pct": 10.95
+    }
+  },
+  "recipes": {
+    "published": {
+      "label": "Published · 70% extension",
+      "steps": [
+        {
+          "who": "random_all",
+          "action": "branch",
+          "random_ratio": 10,
+          "amount": 80
+        },
+        {
+          "who": "random_all",
+          "action": "extend",
+          "random_ratio": 20,
+          "amount": 70
+        }
+      ]
+    },
+    "archived": {
+      "label": "Archived header · 77% extension",
+      "steps": [
+        {
+          "who": "random_all",
+          "action": "branch",
+          "random_ratio": 10,
+          "amount": 80
+        },
+        {
+          "who": "random_all",
+          "action": "extend",
+          "random_ratio": 20,
+          "amount": 77
+        }
+      ],
+      "historical_script": {
+        "revision": "8cbb87fe75ae17f3e37be8a3aa7a0be8a5ac85b4",
+        "path": "bla_automate.py",
+        "sha256": "a1c4154a6a323489f0078024be011c090ead7e65cd8fa511adb57e594df87868",
+        "status": "The command is preserved inside a disabled multiline block. All 26 archived edited SWCs independently record the 77% extension."
+      }
+    }
+  },
+  "cells": {
+    "N-1-1-2-3-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07586",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "58b56b29df1678839423c05e3dc3b1f79ce1f73e15fa038f0431f8ba825eac4b",
+        "original_sha256": "949928ff498a44bb9a28246044b889c135f1a303deef2f69c2c93e3924c1feed"
+      },
+      "archived_measurements": {
+        "all_length": [
+          2472.11877025,
+          2839.37506123
+        ],
+        "all_forks": [
+          18.5,
+          20.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "5de12287ba4c23a8652bf387e2f23f73251edef9e777f29eeebb35005bd8ae97",
+        "original_sha256": "99af5cc644babd5b20de79b4f78f4f4634635dd742918d7fd6b6b8ed25e1da29"
+      }
+    },
+    "N-10-1-3-4-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07588",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "473ea11881756a2b52fe72f11848029207c85bb12492ac4c313893e3cefbc8a0",
+        "original_sha256": "e13266827a51c091008d1470a91879f2db4316f62dd9b811158162547ddbbe4e"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4512.16472746,
+          5540.51161928
+        ],
+        "all_forks": [
+          26.5,
+          29.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "ced43006468c9d59a7320165756b6a2112a6f27473f11bc1fa715a52449765a4",
+        "original_sha256": "a2ddb71a8ab82ead455574c492fe9c6e361910d052441122048164fdffb6d165"
+      }
+    },
+    "N-10-5-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07589",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "bda3393def1c776033e945a21bc81fe21c3d1b5754d96014db5ed79241b4d27f",
+        "original_sha256": "66345f7eb63f5f8b07d8c0a3c660764ae1f44a5acc9026ecc5ca10ac76aa94b3"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3922.42769756,
+          5024.1563782
+        ],
+        "all_forks": [
+          27.5,
+          30.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "a7af2f0ea7c8922ce638fa7364c0d4b258fda342c45316678ef712bc7cd37844",
+        "original_sha256": "ec51835a5575df87fde61047e96462029b2f01d4a5c0b473a3e2a06b22a357bb"
+      }
+    },
+    "N-11-1-3-5R-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07590",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "f4568128b200722e16916412bdb6612fd5948907f68f005fbc71ac211bf1e9d1",
+        "original_sha256": "f0bb9ab232667425c2095d38886fcd35adc0846ef92f97fe5efd8811a4e2bc6d"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4041.7345984,
+          5213.53577276
+        ],
+        "all_forks": [
+          28.0,
+          31.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "bab7c31a9739a4293cdb11ab61f6a518ae75b3c7f58f8e892f35e03e6f0dce1f",
+        "original_sha256": "ba9925b5ad18f8247fb9a4685310022d0be3dd5af4d24cf06f364893f2efe7ae"
+      }
+    },
+    "N-11-5-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07591",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete, Axon Incomplete",
+      "control_file": {
+        "sha256": "714ad4e5025c6287b89ce82700897170d9662cbee57b3f3cb047b1918dcf3a79",
+        "original_sha256": "8f345c031726b1d7e0eb6d6702b09a8b0102ba1a1ac5f13ae86fa44ecde8a174"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3656.42303804,
+          5101.65028858
+        ],
+        "all_forks": [
+          23.0,
+          26.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "9d34449b2287149f1b18d412eafd61dbff229928038634f57e0c5bdbe1e39e93",
+        "original_sha256": "8a365c5a0816d1c4a01f642bd8c9f3b0945f18cf4cd2d860d91a2dc1c48fc856"
+      }
+    },
+    "N-12-4-3-2R-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07592",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "79182e885c42d4b9c7f1ce7ab9ba9b39a4d1f19672ca73d578949abc51ba1dc9",
+        "original_sha256": "33c24cbbb57bc68d13725d1493ab4f10a8c3173043c7cfcf8b6f579553c30044"
+      },
+      "archived_measurements": {
+        "all_length": [
+          2903.90073076,
+          3708.91989634
+        ],
+        "all_forks": [
+          19.5,
+          21.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "0ff2a805b26c89671f1a27b7552d03d901b2219a2c916df4b47317fbab88a505",
+        "original_sha256": "881916bc142c8af3506e948d7ab01f42df4b5e90364a781670f9bf40e3f2a7b7"
+      }
+    },
+    "N-12-7-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07593",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "f93a90cf942b9a3c4f5cb5b834b752a7247603a6a0901f979b04a6c25516bf93",
+        "original_sha256": "9c2974f379dc2da187df943bb3e79b87ab77095d33e5b14eee2edaf71e5d16d5"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4419.4157103,
+          5527.12423425
+        ],
+        "all_forks": [
+          29.0,
+          32.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "7f3242253691c73a96955c693bc7096108cd4a6e6f28ae2ce894a79ef5f51989",
+        "original_sha256": "201d51a23052a944e5daa25e75a58b5d4dffe90eecc8777f1178eb155bda1a56"
+      }
+    },
+    "N-13-4-3-4-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07594",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "b87328bae15b3a64953f2ba1cf848e94b5908f982fc25c787b6e47b5e5a020e5",
+        "original_sha256": "9479ea90dbfc5f5586a20ad0d72a832271aaf33ef6eb4f02fddfcc0c2a8b080a"
+      },
+      "archived_measurements": {
+        "all_length": [
+          5611.02336349,
+          6688.00343603
+        ],
+        "all_forks": [
+          25.5,
+          28.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "9d632d3ebb580c9b927294e4a0f78ca29f23e61b15b50eaeac50eb9b527f70f8",
+        "original_sha256": "10535213425de69a800e92b6ea9d6c57c73c2fde783ab38f44a5beeb6f55169e"
+      }
+    },
+    "N-14-4-3-4-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07596",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "70503fc612736b690060a754ba5fedf3d2e9c2bf18d0f2095e9a1c1d588d2666",
+        "original_sha256": "c18716477ed53beb231356e11bab41e865f6b3c32e4f9009edf462586278d422"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4775.97615049,
+          5784.57429403
+        ],
+        "all_forks": [
+          28.5,
+          31.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "20733b0b9e345ff161fab744a3ebcb6aaa7abd1cdd8ae8cb4bd26a8d6deb8f3e",
+        "original_sha256": "1bff9973f05a65823872d65a626947556be0a04eae5750dfcef6f573e07262ca"
+      }
+    },
+    "N-16-4-3-4-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07600",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "8f06b129df61dc1910c3e5fc08aacbc165b71607735ab19ae59e05f8c2c75fe7",
+        "original_sha256": "70b92807fd3b44c04ff381222ac9e6eaa4b5c2f4ea20b0cf98d9181106653567"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4629.23824639,
+          5795.56636576
+        ],
+        "all_forks": [
+          29.5,
+          32.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "f80c88fd191d1d2ec0658ec4221f9b73ac85d257e6c3545188522742e5b96496",
+        "original_sha256": "bb1301f0fb6d22a2c24d05ea676bee9c3d03df527e06c08d812e86173c5bffb4"
+      }
+    },
+    "N-17-3-3-1-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07602",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "cdca36b0b6ccf26cd43ba72e57f0f2757fed345239ea8f9e34c0f9c97bd13308",
+        "original_sha256": "8bf8d2accb1b24dc76f13b033ec75f6a2726550ccff5efecdc510c52948a3a7b"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3198.58046039,
+          4496.41435263
+        ],
+        "all_forks": [
+          22.5,
+          25.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "87aa7c87e4b5be5135c13decab6e70919db8fd094b701db3e4cb301373ee8c59",
+        "original_sha256": "eaf1a140814e3a78ed44636d5cf1083b94b2705a1eb036186e4d9b4b13cd5b71"
+      }
+    },
+    "N-17-7-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07603",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "249a03b9a43a262bf8f32fcb7366a8946e8c98ec9ef33fb031b87b27eb39a794",
+        "original_sha256": "f70aa858b5030c1fa2635ffe88bfe60b7d5844332081b1ead0eb1d521fd4da06"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4291.82472682,
+          5399.51517699
+        ],
+        "all_forks": [
+          29.0,
+          32.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "5a3db1e12a4c78f93e2f817e71d851f7109e4906645e0cd7fa08e7e17a9cad2c",
+        "original_sha256": "5e8ab2a036c7458aa6e4aa8a822c5361bc7a367b1bdb579da160e684fce63311"
+      }
+    },
+    "N-18-3-3-1-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07604",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "b6e94d6948fa6418e88c1a86c70ad1a0aa20272ed85bae4d4aafd7b461eca97b",
+        "original_sha256": "e194b4b4597c5a949d731f6a0b04f2e41cb9b8b9e4ff67c872a240c279c0d681"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3080.06752776,
+          4046.98371155
+        ],
+        "all_forks": [
+          19.5,
+          21.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "ffab1c53e557dda33aace0ed27b90ee4ed299ce684ad61a7c19950f0dbbe78ab",
+        "original_sha256": "21423136098ca00b73423e8327e7b23407fefc653f415be084354783885acaad"
+      }
+    },
+    "N-19-3-3-1-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07606",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "2bbc161cf809370bf15ae1cdfeb2e357249da6ac02685c65d3bdcef102631c72",
+        "original_sha256": "f757fb1833f3413ef8ca6c3c559a60cbe3ad678584b99e687ff16cfb0cbe3ad9"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4450.49629745,
+          5556.14008187
+        ],
+        "all_forks": [
+          29.5,
+          32.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "8a5dd3c166a762aca567341be2d48346a3f2335e0de867e50128467713c5d47d",
+        "original_sha256": "ca29edd060dfb17dad940b63ef24e2245a7a10198894809a2e594c1441b77585"
+      }
+    },
+    "N-2-1-2-3-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07608",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "6421e90122d5584dc9fd96e015f48672bad904ddcb13eff4d52d6da803975e70",
+        "original_sha256": "2ec47a95af8f37196c2b88d6abfa15f34195e0439cc21bfe0526f44692c79d67"
+      },
+      "archived_measurements": {
+        "all_length": [
+          2926.88293751,
+          3708.02599308
+        ],
+        "all_forks": [
+          22.0,
+          24.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "079adda016ee4b87cc0ff3638c552d36185ec9be63c5fcb0a6ffb1e9e13b04ee",
+        "original_sha256": "b96f71641f9ecef9292bb31808e643433f791f009afbd3130abc985f75651fe2"
+      }
+    },
+    "N-3-1-3-1-R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07612",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "4e8a87b62270e04b3a3df9e60b01f4b086e010431ae3e0cbb3bd1315848ea4d3",
+        "original_sha256": "ee9b4aba1b7f5840e65c21aa15ae6d0eea8308a2c4d45e0eb4e5550b3a8105a9"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3473.61972492,
+          4609.8242362
+        ],
+        "all_forks": [
+          22.5,
+          25.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "03365dea470d44c9577e1da93e11b1b2adb4f78332c66ed5631aef0fcd5a993b",
+        "original_sha256": "74a2cc73113eca8cf8c47af72c686d17c659c7247d57230fadfdd8513fdde220"
+      }
+    },
+    "N-3-5-3-5R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07613",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "88e019af54c044fc25bb851fc6f57391499a8011bedf220afe0ce22f8bdf2f23",
+        "original_sha256": "264dbe6ea2fb945a5c663902d829271007386bed02c9fab99456796cd8a94d78"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4708.15120041,
+          6141.66913245
+        ],
+        "all_forks": [
+          25.0,
+          28.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "a860b8f67ca10390d01341c7594f826ab711bb5b2a97615b710698f6b2248f62",
+        "original_sha256": "480fc94fe6d050e7d3d8fc0222e11e0415895f9cedcda63cb685f6e9df05ad76"
+      }
+    },
+    "N-4-1-3-2-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07614",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "87b7ff6b21dd9821543b4097790e89536d568c9844b65c74e6918d79f3449da7",
+        "original_sha256": "c79645bf2c84c39dc0c3475f4aa6722630278799065aab59a95d6679166b9c10"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4644.86337821,
+          5646.05256302
+        ],
+        "all_forks": [
+          26.5,
+          29.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "e0d9f59a498d53f13f133f9be2dcdbe396491ce20cd65ea5fa53763c1ecfa7a7",
+        "original_sha256": "52db9d0c68978fb5565eeb7c0056206d234af58daa034b5b944a0fa33d4eebfa"
+      }
+    },
+    "N-4-5-3-5R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07615",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "de1e8189c4920f9b218c040279159e86a1886a5e8240212919801745fb68c7fd",
+        "original_sha256": "3c52540c5eb9eca76b289237039da4f7a578cbe42dae66d8d98527bed7ba61d7"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3754.21173196,
+          4714.42322119
+        ],
+        "all_forks": [
+          26.5,
+          29.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "454ba5b833ca70ba689d544da15c1c74901e08e965846543d794fcba616ea463",
+        "original_sha256": "03fb3fa308990bbbfa029b4355aaebae408f20e7b08ba344b54438eb33805f2c"
+      }
+    },
+    "N-5-1-3-3-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07616",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "7eaa288dac6c0905026200d5889760d1cc76513263ed78c50d74bd3f7204b00e",
+        "original_sha256": "9d5e8b679504b13b37b22a4811095f4c6f0e14589aa7e8d0ab78391e587ed968"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4859.50942274,
+          5665.00824208
+        ],
+        "all_forks": [
+          30.5,
+          33.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "412693859dc01673668e11bbfb056bbb17616d28b92d2db7e92c814f3c2ce840",
+        "original_sha256": "ce5cd2b28212382b347f27ae8ef073c7f7cd1c9827bfa1e691c1083eea69ed6f"
+      }
+    },
+    "N-5-5-3-5R.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07617",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "4650964935f51edd5938f2b4bbf5cf454e7ce0a12bdf3eedad343dff835b9e0d",
+        "original_sha256": "00c294978cca05344647a3226f00317c3934c21d4d2d51c700a71561003457cd"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3050.6220175,
+          3875.1732726
+        ],
+        "all_forks": [
+          25.5,
+          28.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "69df7f063659ba4241f067da85271d16bf087b4a7e3ba9b7d4865a79bbf0f43f",
+        "original_sha256": "23084c532b315ee6375ee89b5f654bb88b76681eae5e195347989c49cdfbadb0"
+      }
+    },
+    "N-6-5-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07619",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "3b8e7629acc799c6678d5592dfb0c98bbdf94df071f3eef6c6722ebbdf77cab9",
+        "original_sha256": "e713e87697c22b3e468bf4cc316a1f8b4f7dac8e7d535dc7434feeba00cc3cd3"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4131.29511305,
+          4776.62350156
+        ],
+        "all_forks": [
+          31.0,
+          34.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "4d1601fa6e7eda6ee2cfb9e4db20cc0ae79fab83f41b98c3fdb512e4d8737105",
+        "original_sha256": "a8ceb005e539cc76a8329de90f0bcf605c728073e07107b0ff89f0e22cca8554"
+      }
+    },
+    "N-7-1-3-3-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07620",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "0f1f5276e0348b50d16670b5237b82d40abf45a9221ec073b26fff3ba12b81db",
+        "original_sha256": "2976a7aefe285b8efc7ca8c6c8fa9ad43ddb7a1af052b79a05da9f043bc80768"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4501.38634911,
+          5601.96572225
+        ],
+        "all_forks": [
+          26.0,
+          29.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "591398ea845f034b5b17c528740487846ec34a96568d3074f0b309f7b3525aa3",
+        "original_sha256": "8f6586abf8c990a2e10d253abad38f04f9f2641ee5da02f8df2c3ee5f8ff6d27"
+      }
+    },
+    "N-7-5-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07621",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "39386b5a2715c4e1ba5fb22594f66ff9180612a3319c286b8201ff1c63d3f297",
+        "original_sha256": "34af874f055a570a88f173cfcf9a00fed5482e97944a59a655b9f1d6c7c20974"
+      },
+      "archived_measurements": {
+        "all_length": [
+          3833.86309554,
+          4753.55283947
+        ],
+        "all_forks": [
+          28.0,
+          31.0
+        ]
+      },
+      "archived_file": {
+        "sha256": "f08c0b47e36f05138b2a9a6506681f6328af2e93fdb4b16892bd52a4a133f5b3",
+        "original_sha256": "e93b0d01c76571cc8cdc898212628fa75c7bfb6bb8a1a11ae46ae82015cdfa7f"
+      }
+    },
+    "N-8-5-3-5L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07623",
+      "species": "mouse",
+      "strain": "C57BL/6",
+      "source_condition": "Control",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "92f57206395b74cc9bddb79bef5f07feb2bc651cdb519d1731d605a8a4df303e",
+        "original_sha256": "f02b1a0002511db40975a062cb37df14313b0faa146fa21dbc37c15f6586983b"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4714.44224695,
+          5959.23106358
+        ],
+        "all_forks": [
+          28.5,
+          31.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "73c23826907dd6aec322c2b90aedea95a10668deebf7d736eaf9fe2d531deb6c",
+        "original_sha256": "f59e8d5feda4f14ad72b42343328d8eedffa389425fcef6d9651fdb8770e7661"
+      }
+    },
+    "N-9-1-3-3-L.CNG": {
+      "archive": "Lee",
+      "accession": "NMO_07624",
+      "species": "mouse",
+      "strain": "C57BL6/TrkB.T1 deficient",
+      "source_condition": "Knockout",
+      "integrity": "Dendrites Complete",
+      "control_file": {
+        "sha256": "e9e528d0c4d8484da8ae6480300429d0880f1dc4d7d8199bb47d3b27c7b8aa61",
+        "original_sha256": "fcbab36b6b981387d26ede0620fe5f646c4452549d6949496801e41c9704b4cb"
+      },
+      "archived_measurements": {
+        "all_length": [
+          4483.32662633,
+          5592.49191323
+        ],
+        "all_forks": [
+          27.5,
+          30.5
+        ]
+      },
+      "archived_file": {
+        "sha256": "9d375646870bbb2b1c1d093049618cde79424e96a3770fbdc5a76bbafc9fa12c",
+        "original_sha256": "123de34a7028c8dbcd54ad9487ee3cc66618fcce2cb3d4ef0be6e04cbcc650d7"
+      }
+    }
+  }
+}

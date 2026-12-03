@@ -114,6 +114,15 @@ def _radial_distance(point: np.ndarray, origin: np.ndarray) -> float:
     return value
 
 
+class GrowthError(ValueError):
+    """Preserve the failed input segment and the geometry of a rejected growth step."""
+
+    def __init__(self, reason: str, *, segment_id: int | None = None, geometry: dict | None = None):
+        super().__init__(reason)
+        self.segment_id = segment_id
+        self.geometry = geometry
+
+
 def create_points(
     length: float,
     angle: float,
@@ -171,6 +180,7 @@ def create_points(
         tilted = axis
     current_radius = None if origin is None else _radial_distance(end, origin)
 
+    inward_attempts = 0
     for _attempt in range(MAX_DIRECTION_ATTEMPTS):
         if plane_normal is None:
             azimuth = generator.random() * 2.0 * pi
@@ -191,6 +201,7 @@ def create_points(
             _radial_distance(candidate, origin) < float(current_radius)
             for candidate in candidates
         ):
+            inward_attempts += 1
             continue
         actual_steps = [
             distance(
@@ -217,12 +228,13 @@ def create_points(
         ):
             return [candidate.tolist() for candidate in candidates]
 
-    if origin is not None:
-        raise ValueError(
-            "requested growth cannot be represented outward from the soma within "
-            "the local direction cone"
-        )
-    raise ValueError("requested growth cannot be represented within the local direction cone")
+    constraint = " outward from the soma" if origin is not None else ""
+    raise GrowthError(
+        f"requested growth cannot be represented{constraint} within the local direction cone",
+        geometry={"tip": end.tolist(), "unit_direction": axis.tolist(), "soma_distance": current_radius,
+                  "cone_angle_deg": float(angle), "step_length": float(length), "daughters": branch_option,
+                  "attempts": MAX_DIRECTION_ATTEMPTS, "inward_attempts": inward_attempts},
+    )
 
 
 def translate_descendants(
@@ -548,26 +560,29 @@ def extend(
         else np.asarray(list(growth_origin), dtype=float)
     )
     for root in _parent_first(target_dendrites, descendants):
-        segment = dendrite_samples.get(root)
-        if not segment:
-            raise ValueError(f"unknown arbor segment {root}")
-        old_tip = segment[-1][:]
-        previous = _direction_parent(segment, lookup)
-        growth = _growth_distance(lengths[root], amount, extent_unit)
-        rows, next_id = _grow_path(
-            old_tip,
-            previous,
-            growth,
-            next_id,
-            generator,
-            soma_origin,
-            plane_normal,
-        )
-        dendrite_samples[root].extend(rows)
-        _reconnect_after_extension(
-            root, old_tip, dendrite_samples[root][-1], descendants, dendrite_samples
-        )
-        lookup.update((int(sample[0]), sample) for sample in rows)
+        try:
+            segment = dendrite_samples.get(root)
+            if not segment:
+                raise ValueError(f"unknown arbor segment {root}")
+            old_tip = segment[-1][:]
+            previous = _direction_parent(segment, lookup)
+            growth = _growth_distance(lengths[root], amount, extent_unit)
+            rows, next_id = _grow_path(
+                old_tip,
+                previous,
+                growth,
+                next_id,
+                generator,
+                soma_origin,
+                plane_normal,
+            )
+            dendrite_samples[root].extend(rows)
+            _reconnect_after_extension(
+                root, old_tip, dendrite_samples[root][-1], descendants, dendrite_samples
+            )
+            lookup.update((int(sample[0]), sample) for sample in rows)
+        except ValueError as exc:
+            raise GrowthError(str(exc), segment_id=root, geometry=getattr(exc, "geometry", None)) from exc
 
 
 def branch(
@@ -593,46 +608,49 @@ def branch(
         else np.asarray(list(growth_origin), dtype=float)
     )
     for root in list(target_dendrites):
-        segment = dendrite_samples.get(root)
-        if not segment:
-            raise ValueError(f"unknown arbor segment {root}")
-        tip = segment[-1]
-        previous = _direction_parent(segment, lookup)
-        target = _growth_distance(lengths[root], amount, extent_unit)
-        _validate_growth_target(target)
-        first_length = min(select_length(LENGTHS, LENGTH_WEIGHTS, generator), target)
-        first_points = create_points(
-            first_length,
-            5.0,
-            previous[2:5],
-            tip[2:5],
-            soma_origin,
-            2,
-            generator,
-            plane_normal=plane_normal,
-        )
-        new_roots = []
-        for point in first_points:
-            first: Sample = [
-                next_id,
-                int(tip[1]),
-                *point,
-                float(tip[5]),
-                int(tip[0]),
-            ]
-            next_id += 1
-            daughter = [first]
-            extra, next_id = _grow_path(
-                first, tip, target, next_id, generator, soma_origin, plane_normal,
-                first_step=first_length,
+        try:
+            segment = dendrite_samples.get(root)
+            if not segment:
+                raise ValueError(f"unknown arbor segment {root}")
+            tip = segment[-1]
+            previous = _direction_parent(segment, lookup)
+            target = _growth_distance(lengths[root], amount, extent_unit)
+            _validate_growth_target(target)
+            first_length = min(select_length(LENGTHS, LENGTH_WEIGHTS, generator), target)
+            first_points = create_points(
+                first_length,
+                5.0,
+                previous[2:5],
+                tip[2:5],
+                soma_origin,
+                2,
+                generator,
+                plane_normal=plane_normal,
             )
-            daughter.extend(extra)
-            new_root = int(first[0])
-            dendrite_samples[new_root] = daughter
-            lookup.update((int(sample[0]), sample) for sample in daughter)
-            new_roots.append(new_root)
-        if len(new_roots) != 2:
-            raise AssertionError("branch action did not create two daughters")
+            new_roots = []
+            for point in first_points:
+                first: Sample = [
+                    next_id,
+                    int(tip[1]),
+                    *point,
+                    float(tip[5]),
+                    int(tip[0]),
+                ]
+                next_id += 1
+                daughter = [first]
+                extra, next_id = _grow_path(
+                    first, tip, target, next_id, generator, soma_origin, plane_normal,
+                    first_step=first_length,
+                )
+                daughter.extend(extra)
+                new_root = int(first[0])
+                dendrite_samples[new_root] = daughter
+                lookup.update((int(sample[0]), sample) for sample in daughter)
+                new_roots.append(new_root)
+            if len(new_roots) != 2:
+                raise AssertionError("branch action did not create two daughters")
+        except ValueError as exc:
+            raise GrowthError(str(exc), segment_id=root, geometry=getattr(exc, "geometry", None)) from exc
 
 
 def radius_change(

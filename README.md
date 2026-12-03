@@ -71,6 +71,35 @@ for each file. Otherwise each stochastic edit records its own seed in the SWC.
 New headers also record `remod.edit.v2`. To reproduce an older seeded edit,
 use the REMOD revision that created its unversioned header.
 
+## Replay the reference studies
+
+Open **Studies** in Studio. Choose CA3 retraction or basolateral amygdala (BLA) growth, then **Run cohort**. Select a row to inspect the paired measurements and ordered edits. You can also preview a single cell, open its original or remodeled SWC in the 3D workspace, and focus the original segment at a failed growth step. **Workspace SWCs** applies the same recipe to your own files. Enable paired Sholl profiles to include cable length and distinct forks by radial shell.
+
+```console
+python remod_cli.py study reference
+python remod_cli.py study benchmark reference-v1
+python remod_cli.py study run ca3 --seed 0 --output ca3.json
+python remod_cli.py study run bla --recipe archived --seed 1 --format csv --output bla.csv
+python remod_cli.py study run bla --cell N-1-1-2-3-R.CNG --profiles --include-swc --output cell.json
+```
+
+`study reference` prints the six historical endpoints and their rosters. Add `--format json` for the per-cell archive values, experimental and published before/after targets, source metadata, and hashes. The 25 CA3 controls have archived before/after reports. The 26 BLA controls also have archived edited SWCs. The BLA roster comes from the Lee mouse archive. Vyas et al. studied rats. BLA has two named recipes, `published` (70% extension) and `archived` (77% in all 26 edited headers). [Reconstruction sources and license](examples/SOURCES.md)
+
+The CA3 `batch_2015` recipe replays the extra 19% apical pruning pass in the recovered batch script. Choose `published` to run the four steps in the paper. [Evidence behind the recipes](examples/SOURCES.md#historical-recipes)
+
+`study benchmark reference-v1` compares the six table entries, 26 archived edited BLA geometries and 231 seeded cell outcomes with a frozen reference. It checks which step failed as well as which cells completed. Use `--format json --output FILE` to save a comparison. The benchmark measures computational reproducibility. [Benchmark definition](benchmarks/README.md)
+
+`study run` measures fresh edits with the current engine. Its JSON includes per-step seeds, selected segment IDs, exact input and output hashes, per-cell changes, and cohort summaries. CSV exports one row per cell and endpoint. Failed cells remain in both exports and cause the CLI to return status 1. Percent change uses the same eligible pairs on each side. [Measurement and replay definitions](docs/STUDIO.md#paired-studies)
+
+Use `--input-dir PATH` for a directory of local SWCs, repeat `--cell FILE_STEM` for a subset, or pass `--recipe-file PATH` for an ordered JSON array. For example, the following recipe shortens every dendritic tip by 10% and then lengthens 20% of the resulting tips by 5%.
+
+```json
+[
+  {"who": "all_terminal", "action": "shrink", "amount": 10},
+  {"who": "random_all", "action": "extend", "random_ratio": 20, "amount": 5}
+]
+```
+
 ## Minimal kernel
 
 | Module | Purpose |
@@ -203,5 +232,4 @@ not a validated model for every cell type or experimental condition.
 If you use REMOD, cite Bozelos et al., “REMOD: A Tool for Analyzing and
 Remodeling the Dendritic Architecture of Neural Cells,” *Frontiers in
 Neuroanatomy* 9:156, [doi:10.3389/fnana.2015.00156](https://doi.org/10.3389/fnana.2015.00156).
-The bundled fixture provenance and separate data license are documented in
-[`swc_files/README.md`](swc_files/README.md).
+Morphology data have separate attribution and licensing. [Workspace fixtures](swc_files/README.md) · [Study reconstructions](examples/SOURCES.md)

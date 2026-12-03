@@ -234,6 +234,16 @@ changing the random draw sequence. Topology and edit-work limits also apply.
 A request beyond capacity, below coordinate precision, or one whose descendant
 translation collapses a nonzero vector is rejected without publishing output.
 
+## Paired studies
+
+The CLI and Studio use `remod.paired-study.v1` to edit one cell through an ordered list of `remod.edit.v2` operations. Step 2 selects from the geometry written by step 1. Each receipt records the input SHA-256, eligible and selected segment IDs, seed, outcome and measurements gained or lost. IDs always refer to that step’s input SWC. The seed is the first six SHA-256 bytes of `remod-20261203/{study}/{cell}/{seed}/{step}` interpreted as an unsigned big-endian integer. Steps start at 1. Recipe variants and subsets share this schedule. Changing the cell name changes its schedule.
+
+The published targets, archived results and current edits are available separately. The six historical archive columns use per-cell lengths or one half of the stored regional branch-point count. Current measurements count each qualifying fork node once. For the published CA3 roster, 17% apical tip removal selects 135 tips across 761 distinct apical forks, bounding the possible decrease at 17.74%. The manifest retains both numerator and denominator.
+
+Each scalar summary uses cells with a completed recipe and a measurement on both sides. Percent change is `100 × (after mean − before mean) / before mean` and is undefined for a zero baseline. Each distribution includes the mean, median and inclusive quartiles. The delta distribution is computed from paired cell differences. A missing input compartment contributes zero when the remaining dendritic geometry makes that regional total observable. Removing all previously observed dendrites leaves zero cable. Failures retain their receipts and are excluded from paired estimates. A seed repeat is another edit of the same cell.
+
+Paired Sholl profiles use the soma and native coordinates, with 50 µm shells for the CA3 reference and 20 µm for BLA. Cells with measured profiles on both sides contribute to every shell reached by the cohort. Their contribution beyond their individual extent is zero. Reports show the eligible count per shell. User-supplied SWCs keep their native units. The profiles describe current edits. Reconstructing the paper’s radial figures requires their historical aggregation and original geometry. [Reference data and methods](../examples/SOURCES.md)
+
 ## Serialization
 
 Samples are validated and renumbered contiguously in deterministic

@@ -26,15 +26,17 @@ application subprocess execution is required.
 
 `remod_ui.py` binds only `127.0.0.1`. Its constructor and CLI expose no general
 host-binding option. Host must be the actual loopback authority; a supplied
-Origin must match it, and Fetch Metadata must not describe cross-site access.
+Origin must match it. External links can open the static landing document in a
+top-level tab. API calls and other resources require same-origin or direct access.
 POST requires `X-Remod-Request: 1`, strict UTF-8 JSON, a single bounded positive
 Content-Length, and a complete body. Duplicate/reserved JSON keys, excessive
 nesting, non-finite/underflowing numbers, transfer/content encodings, and
 unsupported methods are rejected. The header is a browser same-origin defense,
 not a secret or login token. No CORS permission is granted.
 
-Only fixed UI assets, health, two public examples, workspace analysis, cohort
-summaries, and remodeling are routed. Browser requests cannot choose a server
+Routes serve fixed UI assets, health, two workspace examples, the bundled study
+rosters, local analysis, cohort summaries and edits. The study endpoint resolves
+reference cells through a fixed manifest and checks the requested SWC’s digest. Browser requests cannot choose a server
 filesystem path. The server does not save uploaded data or exports to disk.
 Internal failures return generic errors without tracebacks or personal paths;
 request logging is disabled. The CSP permits local code and requests only,
