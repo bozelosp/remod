@@ -599,10 +599,9 @@ def _warning(
     return result
 
 
-def _spatial_dimension(samples: SampleMap, root: Sample):
-    """Estimate intrinsic affine dimension at floating-point precision."""
-    coordinates = np.asarray([samples[key][2:5] for key in sorted(samples)], dtype=float)
-    offsets = coordinates - root[2:5]
+def spatial_dimension_from_points(coordinates, origin):
+    """Estimate intrinsic affine dimension from the supplied coordinates at floating-point precision."""
+    offsets = np.asarray(coordinates, dtype=float) - origin
     axis_spans = np.max(np.abs(offsets), axis=0)
     constant = [axis for axis, span in zip(("x", "y", "z"), axis_spans) if span == 0.0]
     scale = float(np.max(axis_spans))
@@ -1005,7 +1004,9 @@ def build_morphology(
     path_lengths = {root: fsum(node_paths[ids[-1]]) for root, ids in sample_id_map.items()}
     branch_order_map = compute_branch_order(all_roots, samples, children)
     dendrite_roots = sorted(basal + apical)
-    spatial_dimension, constant_axes, plane_normal = _spatial_dimension(samples, root_sample)
+    spatial_dimension, constant_axes, plane_normal = spatial_dimension_from_points(
+        [samples[key][2:5] for key in sorted(samples)], root_sample[2:5]
+    )
     warnings = _diagnostics(
         samples,
         root_sample,

@@ -24,6 +24,8 @@ AuRA independently paired the simulation outputs, scored the resistance differen
 
 Training used 21 CA3 cells from five archives and 3,939 observed turning-angle and radius-ratio pairs. Evaluation held out the complete Claiborne and Lee archives. For four terminal branches per cell, the last 15 µm of traced path were hidden. Both models received the same preceding tangent and three 5 µm steps. The fixed-angle comparator uses REMOD’s 5° direction cone and fixed radius. The candidate draws turning angle and taper together, conditional on radial distance. Both use the same planar and soma-outward rules. The common step length controls for tracing density and differs from the step-length distribution used in a full study recipe. [Attempt-level measurements and training roster](results/growth.json)
 
+Each prediction estimates the tracing plane from the visible reconstruction, ending the target branch at the cut. The hidden suffix supplies the reference for scoring. The visible geometry imposed no plane constraint on any of the 116 sampled branches. Repeating the comparison after masking the suffix preserved every completion, failure and error measurement across both models and all three seeds. [Growth experiment](growth.py)
+
 | Held-out archive | Cells | Fixed completions | Conditional completions | Fixed tip error | Conditional tip error |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Claiborne CA3 | 3 | 36 / 36 | 36 / 36 | 6.58 µm | 7.89 µm |

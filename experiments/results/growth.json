@@ -122,7 +122,8 @@
         1409,
         953,
         468
-      ]
+      ],
+      "planar_at_cut": []
     },
     "2109201.CNG": {
       "archive": "Claiborne",
@@ -133,7 +134,8 @@
         1544,
         1767,
         1716
-      ]
+      ],
+      "planar_at_cut": []
     },
     "2189202.CNG": {
       "archive": "Claiborne",
@@ -144,7 +146,8 @@
         2339,
         160,
         2126
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-1-1-2-3-R.CNG": {
       "archive": "Lee",
@@ -155,7 +158,8 @@
         432,
         482,
         324
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-10-1-3-4-L.CNG": {
       "archive": "Lee",
@@ -166,7 +170,8 @@
         734,
         84,
         305
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-10-5-3-5L.CNG": {
       "archive": "Lee",
@@ -177,7 +182,8 @@
         536,
         361,
         615
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-11-1-3-5R-L.CNG": {
       "archive": "Lee",
@@ -188,7 +194,8 @@
         891,
         751,
         780
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-11-5-3-5L.CNG": {
       "archive": "Lee",
@@ -199,7 +206,8 @@
         780,
         658,
         341
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-12-4-3-2R-L.CNG": {
       "archive": "Lee",
@@ -210,7 +218,8 @@
         78,
         374,
         17
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-12-7-3-5L.CNG": {
       "archive": "Lee",
@@ -221,7 +230,8 @@
         847,
         63,
         87
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-13-4-3-4-R.CNG": {
       "archive": "Lee",
@@ -232,7 +242,8 @@
         575,
         346,
         655
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-14-4-3-4-R.CNG": {
       "archive": "Lee",
@@ -243,7 +254,8 @@
         579,
         750,
         429
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-16-4-3-4-R.CNG": {
       "archive": "Lee",
@@ -254,7 +266,8 @@
         95,
         117,
         996
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-17-3-3-1-R.CNG": {
       "archive": "Lee",
@@ -265,7 +278,8 @@
         421,
         639,
         518
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-17-7-3-5L.CNG": {
       "archive": "Lee",
@@ -276,7 +290,8 @@
         416,
         718,
         537
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-18-3-3-1-R.CNG": {
       "archive": "Lee",
@@ -287,7 +302,8 @@
         34,
         313,
         281
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-19-3-3-1-R.CNG": {
       "archive": "Lee",
@@ -298,7 +314,8 @@
         143,
         831,
         393
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-2-1-2-3-R.CNG": {
       "archive": "Lee",
@@ -309,7 +326,8 @@
         508,
         445,
         695
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-3-1-3-1-R.CNG": {
       "archive": "Lee",
@@ -320,7 +338,8 @@
         654,
         24,
         314
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-3-5-3-5R.CNG": {
       "archive": "Lee",
@@ -331,7 +350,8 @@
         181,
         73,
         619
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-4-1-3-2-L.CNG": {
       "archive": "Lee",
@@ -342,7 +362,8 @@
         439,
         918,
         811
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-4-5-3-5R.CNG": {
       "archive": "Lee",
@@ -353,7 +374,8 @@
         484,
         102,
         579
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-5-1-3-3-L.CNG": {
       "archive": "Lee",
@@ -364,7 +386,8 @@
         287,
         69,
         680
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-5-5-3-5R.CNG": {
       "archive": "Lee",
@@ -375,7 +398,8 @@
         486,
         464,
         275
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-6-5-3-5L.CNG": {
       "archive": "Lee",
@@ -386,7 +410,8 @@
         529,
         34,
         670
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-7-1-3-3-L.CNG": {
       "archive": "Lee",
@@ -397,7 +422,8 @@
         503,
         741,
         609
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-7-5-3-5L.CNG": {
       "archive": "Lee",
@@ -408,7 +434,8 @@
         320,
         447,
         414
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-8-5-3-5L.CNG": {
       "archive": "Lee",
@@ -419,7 +446,8 @@
         192,
         793,
         609
-      ]
+      ],
+      "planar_at_cut": []
     },
     "N-9-1-3-3-L.CNG": {
       "archive": "Lee",
@@ -430,7 +458,8 @@
         67,
         537,
         663
-      ]
+      ],
+      "planar_at_cut": []
     }
   },
   "archives": {
@@ -7449,14 +7478,14 @@
   "reference_revision": "2fce9561ed0410ad089f55697a17e97ace961cab",
   "code_sha256": {
     "experiments/common.py": "92f160f49a678fb2b5e95281459ba26e9e2b02290b3f4bdd4d3d2e034c3d02f4",
-    "experiments/growth.py": "c13d1b139801836b87ccc3dd098eb2ee60bf6f0509494d23fc67cb2c468eaa91",
+    "experiments/growth.py": "f58badf1c13f30f08e8763f9afd56edccaa320fb5315000a3fdb18de897e407d",
     "remod/model.py": "7f67233f76003e0e9bec558fd97c68187d2b1c109b4fa34402d6a8856e449076",
     "remod/metrics.py": "60ead24aee7c5076041bcb59526b2db049b3ed33f4da0f97d9fc2dcf69fc71da",
     "remod/transforms.py": "9b626dbe5f981e4a0fb8548a852cc8abba89a43621c2fc8c0284ed7d64c9ad89",
     "study_runner.py": "ddaf67923660b6b3c4b2b8b7aabe2e7817f6cce396de1840b1673d33a3a44907",
     "remod_engine.py": "870c33ad29d49fba61f848caa1c6e4661024578f03346b2fc685228548c09c9b",
     "remodeling_actions.py": "bc531915f2b077ae5af803b583f4458f4aa6980bc6bd77a686589b31b850ba94",
-    "swc_parser.py": "ff63a6d8e03ff3b2d70311a9a2c8afea728cdb898724ddfd34ee06e5b41c44c4",
+    "swc_parser.py": "23431a59b9954798f99e86dc8c4d9ac2d5c2c3e631f1a01f27545eace5514019",
     "core_utils.py": "a7e0b93837819762df9025e068e67c89e40d4674001590bfb897f0638ce389ce",
     "length_distribution.txt": "4aa67a64a4704d7a48e4e2f06a254282db139b069697b911a7d0d4d6d5716dfa"
   },

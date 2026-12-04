@@ -4,13 +4,14 @@ from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from math import acos, degrees, dist, exp, log
 from statistics import mean
+from typing import NamedTuple
 
 import numpy as np
 
 from remod import parse_swc
 from remod.model import proximal_cable_radius
 from remodeling_actions import GrowthError, create_points
-from swc_parser import parse_swc_text
+from swc_parser import spatial_dimension_from_points
 from .common import PROTOCOL, cells, fingerprint, run, stream
 
 P = PROTOCOL["growth"]
@@ -22,6 +23,12 @@ def turn(a, b, c):
     u, v = b - a, c - b
     cosine = np.dot(u, v) / (np.linalg.norm(u) * np.linalg.norm(v))
     return degrees(acos(float(np.clip(cosine, -1.0, 1.0))))
+
+
+class TipPath(NamedTuple):
+    points: list[np.ndarray]
+    radii: list[float]
+    replaced_ids: frozenset[int]
 
 
 def samples(tree, branch):
@@ -52,7 +59,16 @@ def samples(tree, branch):
         radii.append(r)
     if min(radii) <= 0 or any(np.array_equal(a, b) for a, b in zip(points, points[1:])):
         return None
-    return points, radii
+    # Replace the trace at and beyond the cut with its single observed endpoint.
+    cut = total - P["hidden_steps"] * step
+    replaced = frozenset(n.id for n in nodes[bisect_left(arc, cut):])
+    return TipPath(points, radii, replaced)
+
+
+def observed_plane(tree, path):
+    visible = [node.point for node in tree.nodes if node.id not in path.replaced_ids]
+    visible.append(path.points[1])
+    return spatial_dimension_from_points(visible, tree.root.point)[2]
 
 
 def eligible(tree):
@@ -80,7 +96,8 @@ def fit():
         paths = eligible(tree)
         roster[name] = {"archive": metadata["archive"], "source_sha256": metadata["control_file"]["sha256"],
                         "eligible_tips": len(paths)}
-        for points, radii in paths.values():
+        for path in paths.values():
+            points, radii = path.points, path.radii
             for i in range(1, len(points) - 1):
                 group = radial_bin(points[i], tree.root.point)
                 bins[group].append((turn(*points[i-1:i+2]), log(radii[i+1] / radii[i])))
@@ -90,13 +107,11 @@ def fit():
     return bins, pooled, roster
 
 
-def predict(model, path, soma, plane, bins, pooled, name, branch, seed):
-    obs, radii = path
-    generated = list(obs[:2])
-    radius = radii[1]
+def predict(model, prefix, radius, soma, plane, bins, pooled, name, branch, seed):
+    generated = list(prefix)
     directions = stream(name, branch, seed, "direction")
     geometry = stream(name, branch, seed, "angle-and-taper")
-    for i in range(1, len(obs) - 1):
+    for i in range(1, P["hidden_steps"] + 1):
         angle, taper = 5.0, 0.0
         if model == "conditional":
             group = radial_bin(generated[-1], soma)
@@ -108,9 +123,16 @@ def predict(model, path, soma, plane, bins, pooled, name, branch, seed):
             return {"complete": False, "failed_step": i, "reason": str(error)}
         generated.append(np.asarray(new))
         radius *= exp(taper)
+    return {"complete": True, "points": generated, "end_radius": radius}
+
+
+def score(forecast, path, soma):
+    if not forecast["complete"]:
+        return forecast
+    generated, obs = forecast["points"], path.points
     angles = [abs(turn(*generated[k:k+3]) - turn(*obs[k:k+3])) for k in range(len(obs) - 2)]
     return {"complete": True, "tip_error_um": dist(generated[-1], obs[-1]),
-            "mean_turn_error_deg": mean(angles), "end_radius_error_um": abs(radius - radii[-1]),
+            "mean_turn_error_deg": mean(angles), "end_radius_error_um": abs(forecast["end_radius"] - path.radii[-1]),
             "radial_error_um": abs(dist(generated[-1], soma) - dist(obs[-1], soma))}
 
 
@@ -148,20 +170,24 @@ def main():
             if metadata["archive"] != archive:
                 continue
             tree = parse_swc(source)
-            plane = parse_swc_text(source).plane_normal
             paths = eligible(tree)
             selected = sorted(paths, key=lambda b: fingerprint(name, b))[:P["tips_per_cell"]]
+            planar_tips = []
             test[name] = {"archive": archive, "source_sha256": metadata["control_file"]["sha256"],
-                          "eligible_tips": len(paths), "sampled_tips": selected}
+                          "eligible_tips": len(paths), "sampled_tips": selected, "planar_at_cut": planar_tips}
             for branch in selected:
-                points, _ = paths[branch]
-                radial = [dist(p, tree.root.point) for p in points[1:]]
+                path = paths[branch]
+                plane = observed_plane(tree, path)
+                if plane is not None:
+                    planar_tips.append(branch)
+                radial = [dist(p, tree.root.point) for p in path.points[1:]]
                 for seed in P["seeds"]:
                     row = {"cell": name, "branch": branch, "seed": seed,
                            "observed_inward": any(b < a for a, b in zip(radial, radial[1:]))}
                     for model in MODELS:
-                        row[model] = predict(model, paths[branch], tree.root.point, plane, bins,
-                                             pooled, name, branch, seed)
+                        forecast = predict(model, path.points[:2], path.radii[1], tree.root.point, plane,
+                                           bins, pooled, name, branch, seed)
+                        row[model] = score(forecast, path, tree.root.point)
                     block.append(row)
         summaries[archive] = summarize(block)
         attempts.extend(block)
