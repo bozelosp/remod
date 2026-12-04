@@ -1,0 +1,175 @@
+{
+  "reference_benchmark": {
+    "benchmark": "reference-v1",
+    "baseline_sha256": "97434da7cc6cc775e220c8f33eda9b4ac46bb1f4ad4b98d3a94829f9fcaf87e9",
+    "replays": [
+      {
+        "completed": 25,
+        "expected": 25,
+        "failed": 0,
+        "matched": 25,
+        "recipe": "published",
+        "seed": 0,
+        "study": "ca3"
+      },
+      {
+        "completed": 25,
+        "expected": 25,
+        "failed": 0,
+        "matched": 25,
+        "recipe": "published",
+        "seed": 1,
+        "study": "ca3"
+      },
+      {
+        "completed": 25,
+        "expected": 25,
+        "failed": 0,
+        "matched": 25,
+        "recipe": "published",
+        "seed": 2,
+        "study": "ca3"
+      },
+      {
+        "completed": 25,
+        "expected": 26,
+        "failed": 1,
+        "matched": 26,
+        "recipe": "archived",
+        "seed": 0,
+        "study": "bla"
+      },
+      {
+        "completed": 26,
+        "expected": 26,
+        "failed": 0,
+        "matched": 26,
+        "recipe": "archived",
+        "seed": 1,
+        "study": "bla"
+      },
+      {
+        "completed": 22,
+        "expected": 26,
+        "failed": 4,
+        "matched": 26,
+        "recipe": "archived",
+        "seed": 2,
+        "study": "bla"
+      },
+      {
+        "completed": 25,
+        "expected": 26,
+        "failed": 1,
+        "matched": 26,
+        "recipe": "published",
+        "seed": 0,
+        "study": "bla"
+      },
+      {
+        "completed": 26,
+        "expected": 26,
+        "failed": 0,
+        "matched": 26,
+        "recipe": "published",
+        "seed": 1,
+        "study": "bla"
+      },
+      {
+        "completed": 22,
+        "expected": 26,
+        "failed": 4,
+        "matched": 26,
+        "recipe": "published",
+        "seed": 2,
+        "study": "bla"
+      }
+    ],
+    "historical": [
+      {
+        "absolute_error_pp": 0.016701831320922622,
+        "matched": true,
+        "metric": "apical_length",
+        "pairs": 25,
+        "published_pct": -28.31,
+        "recovered_pct": -28.32670183132092,
+        "study": "ca3"
+      },
+      {
+        "absolute_error_pp": 0.006271343824758802,
+        "matched": true,
+        "metric": "basal_length",
+        "pairs": 25,
+        "published_pct": -15.78,
+        "recovered_pct": -15.77372865617524,
+        "study": "ca3"
+      },
+      {
+        "absolute_error_pp": 0.004585741811176547,
+        "matched": true,
+        "metric": "apical_forks",
+        "pairs": 25,
+        "published_pct": -31.98,
+        "recovered_pct": -31.984585741811177,
+        "study": "ca3"
+      },
+      {
+        "absolute_error_pp": 0.0026420260095765258,
+        "matched": true,
+        "metric": "basal_forks",
+        "pairs": 25,
+        "published_pct": -15.74,
+        "recovered_pct": -15.742642026009577,
+        "study": "ca3"
+      },
+      {
+        "absolute_error_pp": 0.015093382793864407,
+        "matched": true,
+        "metric": "all_length",
+        "pairs": 26,
+        "published_pct": 25.42,
+        "recovered_pct": 25.435093382793866,
+        "study": "bla"
+      },
+      {
+        "absolute_error_pp": 0.004848260547746008,
+        "matched": true,
+        "metric": "all_forks",
+        "pairs": 26,
+        "published_pct": 10.95,
+        "recovered_pct": 10.954848260547745,
+        "study": "bla"
+      }
+    ],
+    "verified_archived_swcs": 26,
+    "differences": []
+  },
+  "aura": {
+    "project": "remod-passive-area-matched",
+    "study": "study-0a06c591a04646b6",
+    "replay": "replay-b111178eb09a43f5",
+    "source_neuron_measurements_sha256": "0655246179b32c91ff011ff024f7aeb7bb0700cdb52b7dff5df50601095ee8d7",
+    "observations": [
+      {
+        "method": "self",
+        "original_record": 38,
+        "raw_sha256": "f15d14dceb0813fb11d211ab807294fe19b2448c73f2e0397f792adde2533a05",
+        "resolved_cells": 0,
+        "median_difference_mohm": 0.0,
+        "raw_and_metrics_replayed": true
+      },
+      {
+        "method": "paired",
+        "original_record": 62,
+        "raw_sha256": "2ac0572d2cc94413213151e49ad536b7a39e5281c8c4ac6062cd2e5ee9f0bf68",
+        "resolved_cells": 9,
+        "median_difference_mohm": 0.278078833,
+        "raw_and_metrics_replayed": true
+      }
+    ],
+    "commands_with_receipts": 8,
+    "missing_receipts": [],
+    "integrity_errors": [],
+    "review_state": "awaiting_review"
+  }
+}

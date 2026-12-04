@@ -1,0 +1,18 @@
+{
+  "id": "remod-followup-2",
+  "reference": "532b53a5affe40934ca06d7189e89e807136c994",
+  "archive": {
+    "design": "Retrospective. Recompute the CA3 apical and basal radial length and branch statistics and BLA basal length statistics from the original roster at each reported shell. Compare one reduction and the 2015 two-pass mean and population SD with the surviving paired plotting tables. Keep contributing counts, precision and missing bins. Compare BLA original and edited coordinate trees without reading the editing headers, estimating extension from originally terminal paths with one added, unbranched cable."
+  },
+  "growth": {
+    "design": "Fit only the published first-pilot CA3 training set. Exclude both reference rosters, the Smith test files, and exact coordinate-edge duplicates. From the remaining root SWCs in the archived CA3 collection, rank names by SHA-256 of remod-cycle2|cell. Select the first 24 parseable soma-rooted cells with at least four eligible dendritic suffixes. Within cell take the first four tips by SHA-256 of cell|branch. These are new reconstructions for this prediction test. Animal identity and cell-class equivalence are not assumed.",
+    "cells": 24, "tips": 4, "draws": 32, "first_seed": 9200,
+    "models": ["fixed", "pooled"],
+    "measurement": "Both forecasts use the observed tangent, visible-only plane, outward constraint and three 5-micrometre steps. Compare fixed 5 degrees with the pooled empirical angle law, scoring the mean endpoint distance and fair ensemble energy score. A failed draw contributes the cut endpoint. Retain the fraction of failures, a sensitivity restricted to branches where both ensembles always complete, and per-cell paired differences."
+  },
+  "electric": {
+    "design": "Repeat the prior terminal pruning versus uniform shortening in the five original CA3 cells, then up to five eligible additional cells ordered by the same SHA-256 rule. Require one soma sample, exactly types 1/3/4, three distinct basal landmark branches and sufficient apical cable for the original interventions. Keep length matched. Adjust only apical radii in both arms to the arithmetic midpoint of their apical lateral areas. Keep the two original arms as the length-only comparison.",
+    "extra_cells": 5, "basal_path_targets_um": [100, 50, 150],
+    "measurement": "Choose unique basal branch midpoints on the source by nearest path length, 100 first, then 50 and 150. Use the same sites, passive parameters, pulses and both meshes from the first study. Record REMOD and NEURON area mismatch, input and transfer impedance, somatic EPSP, paired-pulse ratio, and individual contrasts. Use somatic DC input resistance at the 100-micrometre landmark for AuRA's paired and self comparisons. Compare each effect to the sum of both arms' refinement shifts. Report old and new cells separately."
+  }
+}

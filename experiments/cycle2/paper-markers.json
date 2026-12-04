@@ -1,0 +1,133 @@
+{
+  "doi": "10.3389/fnana.2015.00156",
+  "pdf_sha256": "cf8803f0cba19582dc329eb2dc04f43031e57b3abbb05f89f3c72b381aa772b9",
+  "method": "Manual spot readings of solid control marker centers in both right-hand CA3 panels and horizontal center lines of the white BLA boxes. Extract the page JPEGs with pdfimages -f 8 -l 9 -j. Coordinates start at the upper left of each embedded image. Interpolate the ordinate linearly between the two recorded tick centers. Raster readings are approximate. These seven diagnostic locations were selected after inspecting the archival summaries.",
+  "panels": [
+    {
+      "panel": "6A",
+      "page": 8,
+      "image_size_px": [
+        2008,
+        1792
+      ],
+      "embedded_jpeg_sha256": "6effcb54a90d626d3b984036db19e648f299b944d16858ec7670902190996278",
+      "ticks_y_px_and_value": [
+        [
+          553,
+          200
+        ],
+        [
+          98.5,
+          1400
+        ]
+      ],
+      "control_marks": [
+        {
+          "table": "average_sholl_apical_length.txt",
+          "shell_upper_um": 200,
+          "x_px": 1320,
+          "y_px": 373,
+          "estimated_printed_value": 675.248,
+          "direct_from_cells": 1037.779,
+          "saved_plotting_value": 676.63
+        },
+        {
+          "table": "average_sholl_basal_length.txt",
+          "shell_upper_um": 150,
+          "x_px": 1666,
+          "y_px": 269,
+          "estimated_printed_value": 949.835,
+          "direct_from_cells": 1442.612,
+          "saved_plotting_value": 950.08
+        }
+      ]
+    },
+    {
+      "panel": "6B",
+      "page": 8,
+      "image_size_px": [
+        2008,
+        1792
+      ],
+      "embedded_jpeg_sha256": "6effcb54a90d626d3b984036db19e648f299b944d16858ec7670902190996278",
+      "ticks_y_px_and_value": [
+        [
+          1382,
+          5
+        ],
+        [
+          963.5,
+          25
+        ]
+      ],
+      "control_marks": [
+        {
+          "table": "average_sholl_apical_bp.txt",
+          "shell_upper_um": 150,
+          "x_px": 1336,
+          "y_px": 1201,
+          "estimated_printed_value": 13.65,
+          "direct_from_cells": 18.92,
+          "saved_plotting_value": 13.68
+        },
+        {
+          "table": "average_sholl_basal_bp.txt",
+          "shell_upper_um": 100,
+          "x_px": 1619,
+          "y_px": 1102,
+          "estimated_printed_value": 18.381,
+          "direct_from_cells": 25.96,
+          "saved_plotting_value": 18.4
+        }
+      ]
+    },
+    {
+      "panel": "7B",
+      "page": 9,
+      "image_size_px": [
+        2008,
+        741
+      ],
+      "embedded_jpeg_sha256": "44039276869fcc14e713b59c4e1ec60cc952c21ebbcfe2daeca6c92b63730db3",
+      "ticks_y_px_and_value": [
+        [
+          538.5,
+          100
+        ],
+        [
+          30.5,
+          700
+        ]
+      ],
+      "control_marks": [
+        {
+          "table": "average_sholl_median_basal_length.txt",
+          "shell_upper_um": 60,
+          "x_px": 1284,
+          "y_px": 250.5,
+          "estimated_printed_value": 440.157,
+          "direct_from_cells": 433.028,
+          "saved_plotting_value": 293.63
+        },
+        {
+          "table": "average_sholl_median_basal_length.txt",
+          "shell_upper_um": 80,
+          "x_px": 1311,
+          "y_px": 156.5,
+          "estimated_printed_value": 551.181,
+          "direct_from_cells": 546.727,
+          "saved_plotting_value": 371.26
+        },
+        {
+          "table": "average_sholl_median_basal_length.txt",
+          "shell_upper_um": 100,
+          "x_px": 1340,
+          "y_px": 143,
+          "estimated_printed_value": 567.126,
+          "direct_from_cells": 563.118,
+          "saved_plotting_value": 368.06
+        }
+      ]
+    }
+  ]
+}
