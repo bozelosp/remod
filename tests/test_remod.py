@@ -270,6 +270,16 @@ class MetricTests(unittest.TestCase):
             ):
                 analyze(morphology, **arguments)
 
+    def test_unbroken_edges_use_their_own_radial_shell(self) -> None:
+        morphology = parse_swc(
+            "1 1 4.1 0 0 1 -1\n2 3 4.6 0 0 1 1\n3 3 4.3 0 0 1 2\n"
+        )
+        report = analyze(morphology, origin=(0.0, 0.0, 0.0), radial_step=1.0)
+        shells = report["radial"]["shells"]
+        self.assertEqual([shell["intersection_count"] for shell in shells], [0] * 5)
+        self.assertEqual([shell["cable_length"] for shell in shells[:4]], [0.0] * 4)
+        self.assertEqual(shells[-1]["cable_length"], report["geometry"]["total_length"])
+
     def test_secant_radial_profile_and_shell_conservation(self) -> None:
         morphology = parse_swc("1 1 -2 0 0 1 -1\n2 3 2 0 0 1 1\n")
         report = analyze(morphology, origin=(0.0, 0.0, 0.0), radial_step=1.0)

@@ -408,6 +408,11 @@ def _radial_profile(
         edge_length = float(edge["length"])
         if edge_length == 0.0 or not bounds:
             continue
+        if not indices:
+            # The exact radial range lies strictly between two sphere boundaries.
+            # Its insertion index is the shell that contains the entire edge.
+            length_terms[indices.start].append(edge_length)
+            continue
         cuts = {0.0, 1.0}
         for index in indices:
             bound = bounds[index]
