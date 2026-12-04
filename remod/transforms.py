@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
 from fractions import Fraction
-from math import dist, fsum, isfinite, ulp
+from math import dist, fsum, hypot, isfinite, ulp
 from numbers import Real
 
 from .model import MAX_NODES, Morphology, Node, _bounded, proximal_cable_radius
@@ -45,8 +45,8 @@ def _rebuild(morphology: Morphology, nodes: Iterable[Node]) -> Morphology:
     return Morphology(tuple(nodes), morphology.comments)
 
 
-def _translated_coordinate(anchor: float, delta: float, label: str) -> float:
-    """Add a vector component or reject loss relative to that component."""
+def _translated_coordinate(anchor: float, delta: float, label: str, movement: Fraction) -> float:
+    """Bound endpoint rounding relative to the requested displacement."""
 
     result = anchor + delta
     if not isfinite(result):
@@ -61,13 +61,22 @@ def _translated_coordinate(anchor: float, delta: float, label: str) -> float:
         raise ValueError(f"{label} collapses a nonzero component")
     allowed_error = max(
         Fraction.from_float(ulp(float(delta))),
-        min(Fraction.from_float(ulp(result)) / 2, abs(requested) * _MAX_ROUNDING_FRACTION),
+        min(Fraction.from_float(ulp(result)) / 2, movement * _MAX_ROUNDING_FRACTION),
     )
     if abs(realized - requested) > allowed_error:
         raise ValueError(
             f"{label} exceeds the displacement rounding bound"
         )
     return result
+
+
+def _translated_point(anchor: tuple[float, ...], vector: tuple[float, ...], label: str) -> tuple:
+    if not all(isfinite(delta) for delta in vector):
+        raise ValueError(f"{label} exceeds finite numeric range")
+    length = hypot(*vector)
+    # Three finite components can have a norm beyond the largest finite float.
+    movement = Fraction.from_float(length if isfinite(length) else max(map(abs, vector)))
+    return tuple(_translated_coordinate(x, delta, label, movement) for x, delta in zip(anchor, vector))
 
 
 def _interpolate_cut(
@@ -91,16 +100,11 @@ def _interpolate_cut(
             if ratio <= 0.5
             else (proximal, distal, 1.0 - ratio)
         )
-    point_components: list[float] = []
-    for start, end in zip(anchor.point, other.point):
-        difference = end - start
-        delta = step * difference
-        if difference != 0.0 and delta == 0.0:
-            raise ValueError("trim interpolation underflows a nonzero component")
-        point_components.append(
-            _translated_coordinate(start, delta, "trim interpolation")
-        )
-    point = tuple(point_components)
+    differences = tuple(end - start for start, end in zip(anchor.point, other.point))
+    vector = tuple(step * difference for difference in differences)
+    if any(difference != 0.0 and delta == 0.0 for difference, delta in zip(differences, vector)):
+        raise ValueError("trim interpolation underflows a nonzero component")
+    point = _translated_point(anchor.point, vector, "trim interpolation")
     r0 = proximal_cable_radius(proximal.kind, distal.kind, proximal.radius, distal.radius)
     start, end = (r0, distal.radius) if anchor is proximal else (distal.radius, r0)
     radius = start + step * (end - start)
@@ -322,12 +326,7 @@ def scale_edges(
                 for original, scaled in zip(original_vector, scaled_vector)
             ):
                 raise ValueError("edge scaling underflows a nonzero vector component")
-            point = tuple(
-                _translated_coordinate(moved_parent, delta, "scaled edge vector")
-                for moved_parent, delta in zip(
-                    transformed_parent.point, scaled_vector
-                )
-            )
+            point = _translated_point(transformed_parent.point, scaled_vector, "scaled edge vector")
         transformed[node.id] = Node(
             node.id,
             node.kind,
@@ -415,10 +414,7 @@ def graft(
             for value in vector
         )
         radius = _positive(raw_radius, f"graft child {index} radius")
-        point = tuple(
-            _translated_coordinate(coordinate, delta, f"graft child {index} offset")
-            for coordinate, delta in zip(parent_node.point, offset)
-        )
+        point = _translated_point(parent_node.point, offset, f"graft child {index} offset")
         added.append(Node(next_id, kind, point, radius, parent))
         next_id += 1
 
