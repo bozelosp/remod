@@ -1,0 +1,177 @@
+{
+  "benchmark": "reference-v1",
+  "failures": [
+    {
+      "cell": "N-19-3-3-1-R.CNG",
+      "seed": 0,
+      "step": 2,
+      "segment": 143,
+      "diagnostic": {
+        "tip": [
+          180.62,
+          102.84,
+          -27.33
+        ],
+        "unit_direction": [
+          -0.8141596924313563,
+          0.5806410209588014,
+          0.0
+        ],
+        "soma_distance": 161.7477023020729,
+        "cone_angle_deg": 5.0,
+        "step_length": 0.175,
+        "daughters": 1,
+        "attempts": 128,
+        "inward_attempts": 128
+      },
+      "soma": [
+        49.92,
+        8.58,
+        -13.37
+      ],
+      "best_worst_daughter_radial_change_um": -0.0411586504552215,
+      "outward_impossible_even_in_3d": true
+    },
+    {
+      "cell": "N-1-1-2-3-R.CNG",
+      "seed": 2,
+      "step": 1,
+      "segment": 290,
+      "diagnostic": {
+        "tip": [
+          -127.11,
+          98.46,
+          -137.47
+        ],
+        "unit_direction": [
+          0.8151478398069598,
+          0.579252966550925,
+          0.0
+        ],
+        "soma_distance": 183.51894234655995,
+        "cone_angle_deg": 5.0,
+        "step_length": 0.4,
+        "daughters": 2,
+        "attempts": 128,
+        "inward_attempts": 128
+      },
+      "soma": [
+        8.67,
+        -4.17,
+        -68.84
+      ],
+      "best_worst_daughter_radial_change_um": -0.11083857433446108,
+      "outward_impossible_even_in_3d": true
+    },
+    {
+      "cell": "N-17-7-3-5L.CNG",
+      "seed": 2,
+      "step": 2,
+      "segment": 316,
+      "diagnostic": {
+        "tip": [
+          -100.9,
+          -55.44,
+          -35.51
+        ],
+        "unit_direction": [
+          0.9144959040332437,
+          -0.4045951575419809,
+          0.0
+        ],
+        "soma_distance": 126.08685339875844,
+        "cone_angle_deg": 5.0,
+        "step_length": 4.95,
+        "daughters": 1,
+        "attempts": 128,
+        "inward_attempts": 128
+      },
+      "soma": [
+        2.86,
+        6.73,
+        0.08
+      ],
+      "best_worst_daughter_radial_change_um": -2.2914860872951572,
+      "outward_impossible_even_in_3d": true
+    },
+    {
+      "cell": "N-3-1-3-1-R.CNG",
+      "seed": 2,
+      "step": 2,
+      "segment": 139,
+      "diagnostic": {
+        "tip": [
+          -104.56,
+          -3.12,
+          5.54
+        ],
+        "unit_direction": [
+          0.31796157343365805,
+          0.9481036007840032,
+          0.0
+        ],
+        "soma_distance": 101.57209459295402,
+        "cone_angle_deg": 5.0,
+        "step_length": 0.175,
+        "daughters": 1,
+        "attempts": 128,
+        "inward_attempts": 128
+      },
+      "soma": [
+        -3.18,
+        -0.24,
+        0.0
+      ],
+      "best_worst_daughter_radial_change_um": -0.04555269778422312,
+      "outward_impossible_even_in_3d": true
+    },
+    {
+      "cell": "N-5-1-3-3-L.CNG",
+      "seed": 2,
+      "step": 1,
+      "segment": 29,
+      "diagnostic": {
+        "tip": [
+          -132.61,
+          0.23,
+          -139.66
+        ],
+        "unit_direction": [
+          0.16871734265529123,
+          0.9856644755125027,
+          0.0
+        ],
+        "soma_distance": 192.89069495442232,
+        "cone_angle_deg": 5.0,
+        "step_length": 0.375,
+        "daughters": 2,
+        "attempts": 128,
+        "inward_attempts": 128
+      },
+      "soma": [
+        0.48,
+        2.62,
+        -0.06
+      ],
+      "best_worst_daughter_radial_change_um": -0.04769174670408,
+      "outward_impossible_even_in_3d": true
+    }
+  ],
+  "protocol": "morphology-pilots-v1",
+  "reference_revision": "2fce9561ed0410ad089f55697a17e97ace961cab",
+  "code_sha256": {
+    "experiments/common.py": "92f160f49a678fb2b5e95281459ba26e9e2b02290b3f4bdd4d3d2e034c3d02f4",
+    "experiments/failure_geometry.py": "6137722db99077a368fd121b029b81e29cc8b6b3534e612304284c49f3a42c71",
+    "remod/model.py": "7f67233f76003e0e9bec558fd97c68187d2b1c109b4fa34402d6a8856e449076",
+    "remod/metrics.py": "60ead24aee7c5076041bcb59526b2db049b3ed33f4da0f97d9fc2dcf69fc71da",
+    "remod/transforms.py": "9b626dbe5f981e4a0fb8548a852cc8abba89a43621c2fc8c0284ed7d64c9ad89",
+    "study_runner.py": "ddaf67923660b6b3c4b2b8b7aabe2e7817f6cce396de1840b1673d33a3a44907",
+    "remod_engine.py": "870c33ad29d49fba61f848caa1c6e4661024578f03346b2fc685228548c09c9b",
+    "remodeling_actions.py": "bc531915f2b077ae5af803b583f4458f4aa6980bc6bd77a686589b31b850ba94",
+    "swc_parser.py": "ff63a6d8e03ff3b2d70311a9a2c8afea728cdb898724ddfd34ee06e5b41c44c4",
+    "core_utils.py": "a7e0b93837819762df9025e068e67c89e40d4674001590bfb897f0638ce389ce",
+    "length_distribution.txt": "4aa67a64a4704d7a48e4e2f06a254282db139b069697b911a7d0d4d6d5716dfa"
+  },
+  "protocol_sha256": "c64090d530f5d16e770eb06b64506edfb667181c76fb366cccf236fe4557e403",
+  "python": "3.14.9"
+}

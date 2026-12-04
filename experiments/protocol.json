@@ -1,0 +1,36 @@
+{
+  "version": "morphology-pilots-v1",
+  "source_revision": "2fce9561ed0410ad089f55697a17e97ace961cab",
+  "passive": {
+    "cohort": "All reference CA3 Control reconstructions with one soma sample and only types 1, 3 and 4.",
+    "loss": "Choose the apical fork-bearing subtree whose removal is closest to 5% of the original total dendritic length. Match that loss by uniformly shortening all apical edges and by pruning randomly ordered apical terminal branches, trimming the last as needed.",
+    "gain": "Add the same amount of cable to eight apical tips. Compare the most distant tips by soma path distance against a random sample. Both arms extend the last nonzero tangent at constant tip radius.",
+    "landmark": "Use the basal branch whose arc midpoint is closest to 100 micrometres of soma path distance, with ties resolved by branch ID. Stimulate at that midpoint and record the soma. This basal cable is untouched in every intervention.",
+    "random_seed": 20261204,
+    "subtree_target_fraction": 0.05,
+    "growth_tips": 8,
+    "landmark_path_um": 100,
+    "ra_ohm_cm": 150,
+    "cm_uf_cm2": 1,
+    "rm_ohm_cm2": 20000,
+    "rest_mv": -65,
+    "temperature_c": 34,
+    "frequency_hz": 50,
+    "synapse": {"peak_us": 0.001, "reversal_mv": 0, "rise_ms": 0.5, "decay_ms": 3, "first_ms": 10, "interval_ms": 10, "stop_ms": 65},
+    "mesh": {"max_segment_um": 10, "dt_ms": 0.025},
+    "refined_mesh": {"max_segment_um": 5, "dt_ms": 0.0125},
+    "outcomes": "Somatic DC input resistance, dendrite-to-soma transfer impedance at DC and 50 Hz, single-event somatic EPSP peak above rest, and two-event peak divided by the single-event peak. Record membrane area, simulated cable length and both meshes. Report paired within-cell contrasts and individual outcomes."
+  },
+  "growth": {
+    "training": "CA3 reconstructions with recorded complete dendrites, excluding the entire Claiborne archive.",
+    "evaluation": "All three Claiborne CA3 cells and the entire independent Lee BLA archive. Score each archive separately. Neither archive supplies training angles or taper.",
+    "step_um": 5,
+    "hidden_steps": 3,
+    "tips_per_cell": 4,
+    "seeds": [0, 1, 2],
+    "radial_bin_edges_um": [100, 200],
+    "sampling": "At each terminal tracing with 20 micrometres available, interpolate coordinates and radii at fixed arc distances back from the tip. Use all qualifying training suffixes. On each held-out cell, rank eligible terminals by the SHA-256 of cell name and branch ID, then take the first four.",
+    "models": "Both use the REMOD direction-cone sampler and the same soma-outward constraint, planar geometry, 5-micrometre steps and initial tangent. The comparator turns 5 degrees with fixed radius. The candidate draws a joint turning angle and log radius ratio from the training records in the current soma-distance bin, pooling training bins only if empty. Direction choices and parameter draws have separate reproducible random streams.",
+    "outcomes": "Record every attempted path, failure step, underlying reason and completion by cell. Compare tip displacement, mean absolute turning-angle error, end-radius error, and absolute final soma-distance error only on the same completed pairs. Summarize cell means equally within each archive; seeds and tips are technical repeats."
+  }
+}

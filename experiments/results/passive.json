@@ -1,0 +1,1065 @@
+{
+  "neuron_version": "9.0.2",
+  "screened_cells": 25,
+  "included_cells": 5,
+  "sealed_cylinder_dc": {
+    "analytic": {
+      "input_dc_mohm": 803.6226452680351,
+      "transfer_dc_mohm": 785.9604104226697
+    },
+    "simulated": {
+      "input_dc_mohm": 803.6249889678872,
+      "transfer_dc_mohm": 785.9592472776574
+    }
+  },
+  "median_paired_differences": {
+    "terminal_pruning_minus_uniform_shortening": {
+      "input_dc_mohm": 0.1902156086044755,
+      "transfer_dc_mohm": 0.18132945888122265,
+      "transfer_50hz_mohm": 0.14987973743600147,
+      "single_epsp_mv": 0.0061295096622870915,
+      "paired_over_single": -0.007858909925887003
+    },
+    "subtree_removal_minus_uniform_shortening": {
+      "input_dc_mohm": 0.2959898679250941,
+      "transfer_dc_mohm": 0.27977674836337485,
+      "transfer_50hz_mohm": 0.16530446937346532,
+      "single_epsp_mv": 0.0073652723961998845,
+      "paired_over_single": -0.005575761662584222
+    },
+    "targeted_growth_minus_random_growth": {
+      "input_dc_mohm": 0.3371703442085874,
+      "transfer_dc_mohm": 0.3260957535343394,
+      "transfer_50hz_mohm": 0.1160427998595086,
+      "single_epsp_mv": 0.006631729643871154,
+      "paired_over_single": -0.0018128123991349998
+    }
+  },
+  "max_refinement_relative_change": {
+    "input_dc_mohm": 2.2196763119541885e-05,
+    "transfer_dc_mohm": 9.492644627906444e-06,
+    "transfer_50hz_mohm": 1.6045176664425398e-05,
+    "single_epsp_mv": 0.00034456138126315317,
+    "paired_over_single": 8.885288933613289e-05
+  },
+  "cells": [
+    {
+      "cell": "11199101.CNG",
+      "archive": "Claiborne",
+      "source_sha256": "8ea737c6b434efd678466bab0ffb32eccfccfa6052d085226d1edc7ec6d1e3ee",
+      "intervention": {
+        "baseline_um": 11255.07293373727,
+        "change_um": 569.8117429767196,
+        "apical_scale": 0.9225318923735106,
+        "landmark_branch": 433,
+        "landmark_path_um": 97.69348325066503,
+        "subtree_root": 1304,
+        "whole_terminal_branches": [
+          1606,
+          1779,
+          1588
+        ],
+        "partial_terminal": {
+          "branch": 1443,
+          "trim_um": 182.7390425441326
+        },
+        "targeted_tips": [
+          1188,
+          1638,
+          1079,
+          2067,
+          1366,
+          1741,
+          1605,
+          1778
+        ],
+        "random_tips": [
+          2067,
+          1303,
+          1666,
+          912,
+          1884,
+          1212,
+          1802,
+          965
+        ]
+      },
+      "outcomes": {
+        "control": {
+          "morphology_sha256": "23c1d008d40d160da4e3a9dd0fe97318457781b5ec036b2f9f069d4ee8350c06",
+          "length_um": 11255.07293373727,
+          "apical_forks": 36,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 37.14954671070539,
+            "transfer_dc_mohm": 36.241861100907904,
+            "transfer_50hz_mohm": 7.620437377604372,
+            "single_epsp_mv": 0.4171559917908354,
+            "paired_over_single": 1.62667888951336,
+            "area_um2": 62631.99214106683,
+            "neuron_dendritic_um": 11255.072858791344,
+            "compartments": 1253
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.14896521039394,
+            "transfer_dc_mohm": 36.24166821279409,
+            "transfer_50hz_mohm": 7.6203821227656805,
+            "single_epsp_mv": 0.4172496920974851,
+            "paired_over_single": 1.6266297576500288,
+            "area_um2": 62631.99214106683,
+            "neuron_dendritic_um": 11255.072858791344,
+            "compartments": 2381
+          }
+        },
+        "terminal_pruning": {
+          "morphology_sha256": "e864c6e9feb3921061ff3eac7ef2d015efdb93cb19f6bce1896c82f6476c2cbc",
+          "length_um": 10685.261190760551,
+          "apical_forks": 34,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 38.37814510886642,
+            "transfer_dc_mohm": 37.44044079938157,
+            "transfer_50hz_mohm": 7.728372783616144,
+            "single_epsp_mv": 0.4252631243042515,
+            "paired_over_single": 1.6339760064416815,
+            "area_um2": 59968.6890979654,
+            "neuron_dendritic_um": 10685.261198662782,
+            "compartments": 1191
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 38.37754614682375,
+            "transfer_dc_mohm": 37.440243258383624,
+            "transfer_50hz_mohm": 7.728317069223506,
+            "single_epsp_mv": 0.42535957255262247,
+            "paired_over_single": 1.6339243979276847,
+            "area_um2": 59968.6890979654,
+            "neuron_dendritic_um": 10685.261198662782,
+            "compartments": 2263
+          }
+        },
+        "uniform_shortening": {
+          "morphology_sha256": "165378bce21b56e92394768c037530f94cf65a2d7dfb114a08dc63a6fe5acfcf",
+          "length_um": 10685.261190760551,
+          "apical_forks": 36,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 38.42249951021451,
+            "transfer_dc_mohm": 37.48371147682452,
+            "transfer_50hz_mohm": 7.607940051875872,
+            "single_epsp_mv": 0.42074057916788377,
+            "paired_over_single": 1.6420894367647323,
+            "area_um2": 59342.98551319345,
+            "neuron_dendritic_um": 10685.26123986615,
+            "compartments": 1197
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 38.42187405566441,
+            "transfer_dc_mohm": 37.48348853737518,
+            "transfer_50hz_mohm": 7.607871623656255,
+            "single_epsp_mv": 0.4208282811212598,
+            "paired_over_single": 1.642064021115524,
+            "area_um2": 59342.98551319345,
+            "neuron_dendritic_um": 10685.26123986615,
+            "compartments": 2279
+          }
+        },
+        "subtree_removal": {
+          "morphology_sha256": "d2cd36920134e8b7071cd562ecf2a647a8d19b17226312cf4892a34f2d20286f",
+          "length_um": 10685.261190760551,
+          "apical_forks": 34,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 39.04268466052991,
+            "transfer_dc_mohm": 38.08874346414889,
+            "transfer_50hz_mohm": 7.821306867754189,
+            "single_epsp_mv": 0.4313657469183312,
+            "paired_over_single": 1.636513675102148,
+            "area_um2": 59148.3695801118,
+            "neuron_dendritic_um": 10685.261111943219,
+            "compartments": 1191
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 39.04207165164375,
+            "transfer_dc_mohm": 38.08853891690945,
+            "transfer_50hz_mohm": 7.8212492606053265,
+            "single_epsp_mv": 0.4314642404949893,
+            "paired_over_single": 1.6364438556086665,
+            "area_um2": 59148.3695801118,
+            "neuron_dendritic_um": 10685.261111943219,
+            "compartments": 2263
+          }
+        },
+        "targeted_growth": {
+          "morphology_sha256": "9d99057a2409acf468869e6348eae2c1038f21e3f97fdcdf1abafb9dead629d8",
+          "length_um": 11824.884676713991,
+          "apical_forks": 36,
+          "length_error_um": 1.8189894035458565e-12,
+          "mesh": {
+            "input_dc_mohm": 36.324578661944095,
+            "transfer_dc_mohm": 35.43704973487102,
+            "transfer_50hz_mohm": 7.668588312342267,
+            "single_epsp_mv": 0.41673140351205973,
+            "paired_over_single": 1.6145678002856696,
+            "area_um2": 65451.42560193359,
+            "neuron_dendritic_um": 11824.884624078446,
+            "compartments": 1309
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 36.3240112728661,
+            "transfer_dc_mohm": 35.436862298944384,
+            "transfer_50hz_mohm": 7.668538949041338,
+            "single_epsp_mv": 0.41683159570534656,
+            "paired_over_single": 1.6144983980257546,
+            "area_um2": 65451.42560193359,
+            "neuron_dendritic_um": 11824.884624078446,
+            "compartments": 2497
+          }
+        },
+        "random_growth": {
+          "morphology_sha256": "1187782884c39de87a195a8f14d894d1df034ca60a6739a7ff5ead095a135328",
+          "length_um": 11824.884676713991,
+          "apical_forks": 36,
+          "length_error_um": 1.8189894035458565e-12,
+          "mesh": {
+            "input_dc_mohm": 35.952096716899874,
+            "transfer_dc_mohm": 35.07366874882527,
+            "transfer_50hz_mohm": 7.482564450257806,
+            "single_epsp_mv": 0.40799883963317995,
+            "paired_over_single": 1.6216438404620326,
+            "area_um2": 65350.73144073132,
+            "neuron_dendritic_um": 11824.884610419316,
+            "compartments": 1311
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 35.95152975924262,
+            "transfer_dc_mohm": 35.07347797973958,
+            "transfer_50hz_mohm": 7.482506595455053,
+            "single_epsp_mv": 0.4080859317163572,
+            "paired_over_single": 1.6216010250516268,
+            "area_um2": 65350.73144073132,
+            "neuron_dendritic_um": 11824.884610419316,
+            "compartments": 2495
+          }
+        }
+      }
+    },
+    {
+      "cell": "2109201.CNG",
+      "archive": "Claiborne",
+      "source_sha256": "2a00d67f69e3b95e2b2b270b4f88f0a340a2cba422c08a5e8ec05b4b582a95ab",
+      "intervention": {
+        "baseline_um": 9072.00048311635,
+        "change_um": 421.6282118987345,
+        "apical_scale": 0.866868931177423,
+        "landmark_branch": 1914,
+        "landmark_path_um": 101.21178945993701,
+        "subtree_root": 495,
+        "whole_terminal_branches": [
+          665,
+          230,
+          512
+        ],
+        "partial_terminal": {
+          "branch": 66,
+          "trim_um": 28.16399630408779
+        },
+        "targeted_tips": [
+          404,
+          111,
+          179,
+          151,
+          333,
+          214,
+          251,
+          721
+        ],
+        "random_tips": [
+          333,
+          354,
+          494,
+          721,
+          251,
+          540,
+          644,
+          593
+        ]
+      },
+      "outcomes": {
+        "control": {
+          "morphology_sha256": "3a364aa48b5b57af3d7b1601e273b0fd444db1f798f80675ef82a68b75cfa84c",
+          "length_um": 9072.00048311635,
+          "apical_forks": 18,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 38.97137649102692,
+            "transfer_dc_mohm": 37.15078201425796,
+            "transfer_50hz_mohm": 6.5348311074825975,
+            "single_epsp_mv": 0.38608665146131216,
+            "paired_over_single": 1.6963895079938953,
+            "area_um2": 56454.89776128252,
+            "neuron_dendritic_um": 9072.000376753462,
+            "compartments": 1041
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 38.970799739425765,
+            "transfer_dc_mohm": 37.150434497807524,
+            "transfer_50hz_mohm": 6.5347401668806615,
+            "single_epsp_mv": 0.38617627093616136,
+            "paired_over_single": 1.6963362563731081,
+            "area_um2": 56454.89776128252,
+            "neuron_dendritic_um": 9072.000376753462,
+            "compartments": 1943
+          }
+        },
+        "terminal_pruning": {
+          "morphology_sha256": "1eb0403b7b6b5e9d88b131e22fac1b62b8e6d2bfa025f0a1949a220ad0d29e07",
+          "length_um": 8650.372271217615,
+          "apical_forks": 15,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 40.43533893406552,
+            "transfer_dc_mohm": 38.5463537003366,
+            "transfer_50hz_mohm": 6.635911480174443,
+            "single_epsp_mv": 0.39569711460354995,
+            "paired_over_single": 1.7040475481649384,
+            "area_um2": 53931.42894522376,
+            "neuron_dendritic_um": 8650.37217165542,
+            "compartments": 995
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 40.43474185442199,
+            "transfer_dc_mohm": 38.545994404594055,
+            "transfer_50hz_mohm": 6.6358170173951345,
+            "single_epsp_mv": 0.39578820856191044,
+            "paired_over_single": 1.703999088305341,
+            "area_um2": 53931.42894522376,
+            "neuron_dendritic_um": 8650.37217165542,
+            "compartments": 1855
+          }
+        },
+        "uniform_shortening": {
+          "morphology_sha256": "2ef1fc231c0d82709bde0947d7d87818a36c5d95fc6ce773b6b1b8df12cf493c",
+          "length_um": 8650.372271217615,
+          "apical_forks": 18,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 40.245123325461044,
+            "transfer_dc_mohm": 38.36502424145538,
+            "transfer_50hz_mohm": 6.486031742738442,
+            "single_epsp_mv": 0.38956760494126286,
+            "paired_over_single": 1.7119064580908254,
+            "area_um2": 53821.128964730735,
+            "neuron_dendritic_um": 8650.372226694526,
+            "compartments": 991
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 40.2445232702952,
+            "transfer_dc_mohm": 38.364661121799784,
+            "transfer_50hz_mohm": 6.485931890293269,
+            "single_epsp_mv": 0.3896514768440511,
+            "paired_over_single": 1.711871407793837,
+            "area_um2": 53821.12896473074,
+            "neuron_dendritic_um": 8650.372226694526,
+            "compartments": 1861
+          }
+        },
+        "subtree_removal": {
+          "morphology_sha256": "fe1e9588a1a351fd7d32fe06791deafe5860974292fec04b8a2edf05bf64fa68",
+          "length_um": 8650.372271217615,
+          "apical_forks": 15,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 40.40323882025943,
+            "transfer_dc_mohm": 38.5157531817504,
+            "transfer_50hz_mohm": 6.667038796518134,
+            "single_epsp_mv": 0.3966159445074453,
+            "paired_over_single": 1.7020681053352418,
+            "area_um2": 54097.082204431455,
+            "neuron_dendritic_um": 8650.37215645438,
+            "compartments": 993
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 40.4026445580628,
+            "transfer_dc_mohm": 38.51539640522218,
+            "transfer_50hz_mohm": 6.666946068030522,
+            "single_epsp_mv": 0.3967070381654594,
+            "paired_over_single": 1.702019941046141,
+            "area_um2": 54097.082204431455,
+            "neuron_dendritic_um": 8650.37215645438,
+            "compartments": 1855
+          }
+        },
+        "targeted_growth": {
+          "morphology_sha256": "bbb7d53cbbb71a824a478f4ef69b8da442937d1dfcd46d4beb6d7f4e6661bbda",
+          "length_um": 9493.628695015084,
+          "apical_forks": 18,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 37.935780783654046,
+            "transfer_dc_mohm": 36.16356539930548,
+            "transfer_50hz_mohm": 6.542620613818359,
+            "single_epsp_mv": 0.38255129874123384,
+            "paired_over_single": 1.6847626164994842,
+            "area_um2": 58764.64106282088,
+            "neuron_dendritic_um": 9493.628565071356,
+            "compartments": 1085
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.93521479787689,
+            "transfer_dc_mohm": 36.16322277017636,
+            "transfer_50hz_mohm": 6.542533957156145,
+            "single_epsp_mv": 0.3826450254170197,
+            "paired_over_single": 1.6846933033705724,
+            "area_um2": 58764.64106282088,
+            "neuron_dendritic_um": 9493.628565071356,
+            "compartments": 2031
+          }
+        },
+        "random_growth": {
+          "morphology_sha256": "5930a50fa897365b9c57dd5ec235f21143decb2134d0210696d7fa7d9a85426c",
+          "length_um": 9493.628695015084,
+          "apical_forks": 18,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 37.797983589330684,
+            "transfer_dc_mohm": 36.03220556577064,
+            "transfer_50hz_mohm": 6.499904921333618,
+            "single_epsp_mv": 0.38021762568345707,
+            "paired_over_single": 1.6865754288986192,
+            "area_um2": 58839.14903691913,
+            "neuron_dendritic_um": 9493.628587148803,
+            "compartments": 1083
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.79741897432115,
+            "transfer_dc_mohm": 36.03186352809489,
+            "transfer_50hz_mohm": 6.499815905572034,
+            "single_epsp_mv": 0.38030814636519494,
+            "paired_over_single": 1.6865175083432362,
+            "area_um2": 58839.14903691913,
+            "neuron_dendritic_um": 9493.628587148803,
+            "compartments": 2029
+          }
+        }
+      }
+    },
+    {
+      "cell": "2189202.CNG",
+      "archive": "Claiborne",
+      "source_sha256": "af3809c4ecee6508b428ed75951fa8fff86460b078cb7ee9ddd351f50a3cd2ca",
+      "intervention": {
+        "baseline_um": 10161.550681318007,
+        "change_um": 511.6427457956752,
+        "apical_scale": 0.8908814992588059,
+        "landmark_branch": 1370,
+        "landmark_path_um": 99.12780080864674,
+        "subtree_root": 86,
+        "whole_terminal_branches": [
+          160,
+          658,
+          836
+        ],
+        "partial_terminal": {
+          "branch": 628,
+          "trim_um": 64.5951315528028
+        },
+        "targeted_tips": [
+          762,
+          708,
+          1064,
+          189,
+          398,
+          284,
+          538,
+          873
+        ],
+        "random_tips": [
+          340,
+          1081,
+          85,
+          657,
+          708,
+          538,
+          1064,
+          830
+        ]
+      },
+      "outcomes": {
+        "control": {
+          "morphology_sha256": "39e8549924fb974757a7643c3ce47df9187908c27f6399ba8260023ec9d663d2",
+          "length_um": 10161.550681318007,
+          "apical_forks": 17,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 36.58753417282287,
+            "transfer_dc_mohm": 34.58341805165068,
+            "transfer_50hz_mohm": 6.935058375833949,
+            "single_epsp_mv": 0.3895012879603712,
+            "paired_over_single": 1.6406155041670774,
+            "area_um2": 64462.24238314547,
+            "neuron_dendritic_um": 10161.550583124543,
+            "compartments": 1124
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 36.58700697781144,
+            "transfer_dc_mohm": 34.58328077985114,
+            "transfer_50hz_mohm": 6.935045399072176,
+            "single_epsp_mv": 0.38962804387806216,
+            "paired_over_single": 1.640509153232732,
+            "area_um2": 64462.24238314547,
+            "neuron_dendritic_um": 10161.550583124543,
+            "compartments": 2136
+          }
+        },
+        "terminal_pruning": {
+          "morphology_sha256": "0786342169dc61a5679079b243eab70487143fcda59a49f99ae40399808ba072",
+          "length_um": 9649.907935522331,
+          "apical_forks": 14,
+          "length_error_um": -1.8189894035458565e-12,
+          "mesh": {
+            "input_dc_mohm": 37.66699650149148,
+            "transfer_dc_mohm": 35.60375183000859,
+            "transfer_50hz_mohm": 6.899943452189846,
+            "single_epsp_mv": 0.39137401322938103,
+            "paired_over_single": 1.6550513183035864,
+            "area_um2": 61242.83067213864,
+            "neuron_dendritic_um": 9649.907820370021,
+            "compartments": 1068
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.666450800960924,
+            "transfer_dc_mohm": 35.60360771844696,
+            "transfer_50hz_mohm": 6.899924837869402,
+            "single_epsp_mv": 0.3914926414017401,
+            "paired_over_single": 1.6549673266532623,
+            "area_um2": 61242.83067213864,
+            "neuron_dendritic_um": 9649.907820370021,
+            "compartments": 2030
+          }
+        },
+        "uniform_shortening": {
+          "morphology_sha256": "3b2aca4de95cac0bbcec339b226c0aeec179eb7d86621ff83dc23a9e13342adb",
+          "length_um": 9649.907935522333,
+          "apical_forks": 17,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 37.647611748648906,
+            "transfer_dc_mohm": 35.58542889498335,
+            "transfer_50hz_mohm": 6.831605869262915,
+            "single_epsp_mv": 0.3886509513982048,
+            "paired_over_single": 1.6595996500317658,
+            "area_um2": 60996.13589231433,
+            "neuron_dendritic_um": 9649.907837241231,
+            "compartments": 1070
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.647103938964655,
+            "transfer_dc_mohm": 35.58532040784426,
+            "transfer_50hz_mohm": 6.831603051164488,
+            "single_epsp_mv": 0.3887654747706506,
+            "paired_over_single": 1.6595251767728376,
+            "area_um2": 60996.13589231433,
+            "neuron_dendritic_um": 9649.907837241231,
+            "compartments": 2046
+          }
+        },
+        "subtree_removal": {
+          "morphology_sha256": "98f6e878122eb06283149b25f227f6d9e65cab71f9e3a731c9556fea22e5c59b",
+          "length_um": 9649.907935522331,
+          "apical_forks": 14,
+          "length_error_um": -1.8189894035458565e-12,
+          "mesh": {
+            "input_dc_mohm": 37.943601616574,
+            "transfer_dc_mohm": 35.86520564334673,
+            "transfer_50hz_mohm": 6.97789368963537,
+            "single_epsp_mv": 0.3960162237944047,
+            "paired_over_single": 1.6531922574390614,
+            "area_um2": 61291.59349695143,
+            "neuron_dendritic_um": 9649.907835114305,
+            "compartments": 1066
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 37.943050827611266,
+            "transfer_dc_mohm": 35.865059451603614,
+            "transfer_50hz_mohm": 6.977874511346154,
+            "single_epsp_mv": 0.39613921216235326,
+            "paired_over_single": 1.6530964928715226,
+            "area_um2": 61291.59349695143,
+            "neuron_dendritic_um": 9649.907835114305,
+            "compartments": 2030
+          }
+        },
+        "targeted_growth": {
+          "morphology_sha256": "59095a66c33263a34376141bf09de4b6e704f41b77462abcafe56a234b23f6ad",
+          "length_um": 10673.193427113682,
+          "apical_forks": 17,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 35.72268293107667,
+            "transfer_dc_mohm": 33.76593983886602,
+            "transfer_50hz_mohm": 6.971458946828123,
+            "single_epsp_mv": 0.38847046763994797,
+            "paired_over_single": 1.6284677934638472,
+            "area_um2": 67445.92802045318,
+            "neuron_dendritic_um": 10673.193235405475,
+            "compartments": 1174
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 35.72216652749841,
+            "transfer_dc_mohm": 33.76580423302435,
+            "transfer_50hz_mohm": 6.971449090209663,
+            "single_epsp_mv": 0.3886043388270082,
+            "paired_over_single": 1.6283384096831068,
+            "area_um2": 67445.92802045318,
+            "neuron_dendritic_um": 10673.193235405475,
+            "compartments": 2238
+          }
+        },
+        "random_growth": {
+          "morphology_sha256": "ea62477e601c0d74852798c9d725bc05a2de24e47700145229b5c7b985f2f7f9",
+          "length_um": 10673.193427113682,
+          "apical_forks": 17,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 35.671796073099735,
+            "transfer_dc_mohm": 33.71784035573499,
+            "transfer_50hz_mohm": 6.959537535986092,
+            "single_epsp_mv": 0.38772010144764124,
+            "paired_over_single": 1.6285386245026336,
+            "area_um2": 67445.92847903694,
+            "neuron_dendritic_um": 10673.193308388352,
+            "compartments": 1178
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 35.671282497099575,
+            "transfer_dc_mohm": 33.717706920457594,
+            "transfer_50hz_mohm": 6.959527490659273,
+            "single_epsp_mv": 0.3878537408683229,
+            "paired_over_single": 1.6284109586140985,
+            "area_um2": 67445.92847903694,
+            "neuron_dendritic_um": 10673.193308388352,
+            "compartments": 2238
+          }
+        }
+      }
+    },
+    {
+      "cell": "960824c.CNG",
+      "archive": "Jaffe",
+      "source_sha256": "2e90e592ad72fde38cc7b702c09513080f18e57d57267c68dd98efb01176cb39",
+      "intervention": {
+        "baseline_um": 7724.481025121298,
+        "change_um": 354.85825146552446,
+        "apical_scale": 0.9243387034510402,
+        "landmark_branch": 382,
+        "landmark_path_um": 100.68137407304579,
+        "subtree_root": 2176,
+        "whole_terminal_branches": [
+          2248,
+          1862,
+          2009,
+          1617
+        ],
+        "partial_terminal": {
+          "branch": 3182,
+          "trim_um": 37.28209562814652
+        },
+        "targeted_tips": [
+          2711,
+          2869,
+          2815,
+          1790,
+          3029,
+          2329,
+          1861,
+          3203
+        ],
+        "random_tips": [
+          3106,
+          2460,
+          2038,
+          3268,
+          1891,
+          3155,
+          2079,
+          3299
+        ]
+      },
+      "outcomes": {
+        "control": {
+          "morphology_sha256": "c070cbb9cb840eafeb83f0834be4677c845d5e243d55cc8d4c5113e50ca144f6",
+          "length_um": 7724.481025121298,
+          "apical_forks": 22,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 67.1503005294913,
+            "transfer_dc_mohm": 64.79913896557714,
+            "transfer_50hz_mohm": 14.980116303885593,
+            "single_epsp_mv": 0.7843555532038806,
+            "paired_over_single": 1.5846206898253041,
+            "area_um2": 37794.31345808286,
+            "neuron_dendritic_um": 7724.481109681233,
+            "compartments": 874
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 67.14919987377705,
+            "transfer_dc_mohm": 64.7986543798124,
+            "transfer_50hz_mohm": 14.979937790157294,
+            "single_epsp_mv": 0.7845529334581158,
+            "paired_over_single": 1.5844855517055658,
+            "area_um2": 37794.31345808286,
+            "neuron_dendritic_um": 7724.481109681233,
+            "compartments": 1646
+          }
+        },
+        "terminal_pruning": {
+          "morphology_sha256": "7508178dcd53bbb6ee64efb1f09de9828b3ba36314187306d6d3ca602a14c6e0",
+          "length_um": 7369.622773655774,
+          "apical_forks": 18,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 68.64936033159128,
+            "transfer_dc_mohm": 66.24571155971356,
+            "transfer_50hz_mohm": 14.984177682479578,
+            "single_epsp_mv": 0.788729376328476,
+            "paired_over_single": 1.5933330020654217,
+            "area_um2": 36343.67547493576,
+            "neuron_dendritic_um": 7369.622845131642,
+            "compartments": 832
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 68.64821384757069,
+            "transfer_dc_mohm": 66.24519564286467,
+            "transfer_50hz_mohm": 14.983976569304957,
+            "single_epsp_mv": 0.7889226567304775,
+            "paired_over_single": 1.5932086813132904,
+            "area_um2": 36343.67547493576,
+            "neuron_dendritic_um": 7369.622845131642,
+            "compartments": 1566
+          }
+        },
+        "uniform_shortening": {
+          "morphology_sha256": "30db2d909eccd8b3c6b3391e9ac0415edaec450dd4ca89d01e19cc714367e0ec",
+          "length_um": 7369.622773655775,
+          "apical_forks": 22,
+          "length_error_um": 9.094947017729282e-13,
+          "mesh": {
+            "input_dc_mohm": 68.45271938765596,
+            "transfer_dc_mohm": 66.05595568741049,
+            "transfer_50hz_mohm": 14.816301128540767,
+            "single_epsp_mv": 0.7808893803960189,
+            "paired_over_single": 1.5961463498438904,
+            "area_um2": 36011.50971105419,
+            "neuron_dendritic_um": 7369.62283213573,
+            "compartments": 838
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 68.45149637480186,
+            "transfer_dc_mohm": 66.05536422934995,
+            "transfer_50hz_mohm": 14.816063402186009,
+            "single_epsp_mv": 0.7810748065616337,
+            "paired_over_single": 1.5960259961036678,
+            "area_um2": 36011.50971105419,
+            "neuron_dendritic_um": 7369.62283213573,
+            "compartments": 1580
+          }
+        },
+        "subtree_removal": {
+          "morphology_sha256": "cd025d4e8478a329e06dcfae3e54bc2fd02b372f7a99ab74dd84f704f4465a6f",
+          "length_um": 7369.622773655774,
+          "apical_forks": 20,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 69.04475008004583,
+            "transfer_dc_mohm": 66.62725736149918,
+            "transfer_50hz_mohm": 14.981605597914232,
+            "single_epsp_mv": 0.7907114563602704,
+            "paired_over_single": 1.597160977334981,
+            "area_um2": 36251.08857366319,
+            "neuron_dendritic_um": 7369.622830031004,
+            "compartments": 834
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 69.04361534752105,
+            "transfer_dc_mohm": 66.62675618542815,
+            "transfer_50hz_mohm": 14.98141056980687,
+            "single_epsp_mv": 0.7909002451039413,
+            "paired_over_single": 1.5970396364526693,
+            "area_um2": 36251.08857366319,
+            "neuron_dendritic_um": 7369.622830031004,
+            "compartments": 1570
+          }
+        },
+        "targeted_growth": {
+          "morphology_sha256": "b130932f0799219a4d8e398afc12958d5ac5622c29f29118c23dd141554baafe",
+          "length_um": 8079.339276586823,
+          "apical_forks": 22,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 66.29016394863584,
+            "transfer_dc_mohm": 63.96911870665435,
+            "transfer_50hz_mohm": 15.019900295812452,
+            "single_epsp_mv": 0.7841263571470591,
+            "paired_over_single": 1.5791909373876651,
+            "area_um2": 38987.17084074083,
+            "neuron_dendritic_um": 8079.33931444226,
+            "compartments": 908
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 66.28907404362461,
+            "transfer_dc_mohm": 63.96863709746258,
+            "transfer_50hz_mohm": 15.019724424380883,
+            "single_epsp_mv": 0.784328974115553,
+            "paired_over_single": 1.5790506341764103,
+            "area_um2": 38987.17084074083,
+            "neuron_dendritic_um": 8079.33931444226,
+            "compartments": 1718
+          }
+        },
+        "random_growth": {
+          "morphology_sha256": "2a329f9c7c6b374a5eac8ad1abf648160a120b60e05a3053c2876ec5a28e1f01",
+          "length_um": 8079.339276586823,
+          "apical_forks": 22,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 65.75025391903905,
+            "transfer_dc_mohm": 63.44811277278836,
+            "transfer_50hz_mohm": 14.903857495952943,
+            "single_epsp_mv": 0.777494627503188,
+            "paired_over_single": 1.5787508448960104,
+            "area_um2": 39133.49104852459,
+            "neuron_dendritic_um": 8079.339350725675,
+            "compartments": 910
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 65.74915603361208,
+            "transfer_dc_mohm": 63.447618818912716,
+            "transfer_50hz_mohm": 14.903671142100427,
+            "single_epsp_mv": 0.7776891039534775,
+            "paired_over_single": 1.5786193046133898,
+            "area_um2": 39133.49104852459,
+            "neuron_dendritic_um": 8079.339350725675,
+            "compartments": 1720
+          }
+        }
+      }
+    },
+    {
+      "cell": "960924b.CNG",
+      "archive": "Jaffe",
+      "source_sha256": "d2abd2d09780235dfed9d9e5c35542e3c82549fca121cd41b4b28abf286f93ce",
+      "intervention": {
+        "baseline_um": 7464.022470251774,
+        "change_um": 347.032443805532,
+        "apical_scale": 0.9354214743773864,
+        "landmark_branch": 778,
+        "landmark_path_um": 99.21572751920198,
+        "subtree_root": 2117,
+        "whole_terminal_branches": [
+          2826,
+          3029,
+          1556
+        ],
+        "partial_terminal": {
+          "branch": 3128,
+          "trim_um": 39.73627516877559
+        },
+        "targeted_tips": [
+          1555,
+          2825,
+          2856,
+          2215,
+          1297,
+          1956,
+          1242,
+          2884
+        ],
+        "random_tips": [
+          1613,
+          1297,
+          3127,
+          2884,
+          1701,
+          2442,
+          2215,
+          1072
+        ]
+      },
+      "outcomes": {
+        "control": {
+          "morphology_sha256": "49b3de7320ca37f9d9d8c638ead3adec41d6e430fd3fb37524e0087ef3bc7d6f",
+          "length_um": 7464.022470251774,
+          "apical_forks": 34,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 67.58947932736467,
+            "transfer_dc_mohm": 65.36945662877143,
+            "transfer_50hz_mohm": 13.967641879460468,
+            "single_epsp_mv": 0.7434066553528993,
+            "paired_over_single": 1.6226195352579722,
+            "area_um2": 34792.923179680896,
+            "neuron_dendritic_um": 7464.022417299043,
+            "compartments": 843
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 67.58803097701632,
+            "transfer_dc_mohm": 65.36921642319618,
+            "transfer_50hz_mohm": 13.967489761442794,
+            "single_epsp_mv": 0.7434581537772118,
+            "paired_over_single": 1.6226619633462875,
+            "area_um2": 34792.923179680896,
+            "neuron_dendritic_um": 7464.022417299043,
+            "compartments": 1605
+          }
+        },
+        "terminal_pruning": {
+          "morphology_sha256": "7902eff702bd70eaa29d047fa57d041288a6c386dfd9d7be315c83ab089e6625",
+          "length_um": 7116.990026446242,
+          "apical_forks": 31,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 70.1849383983355,
+            "transfer_dc_mohm": 67.8796660705371,
+            "transfer_50hz_mohm": 14.333094263792157,
+            "single_epsp_mv": 0.7654123928248708,
+            "paired_over_single": 1.6273852508522693,
+            "area_um2": 33287.04418150635,
+            "neuron_dendritic_um": 7116.989918022452,
+            "compartments": 803
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 70.1833805544624,
+            "transfer_dc_mohm": 67.87936453328997,
+            "transfer_50hz_mohm": 14.332903812773004,
+            "single_epsp_mv": 0.7654690816549135,
+            "paired_over_single": 1.6274364834932529,
+            "area_um2": 33287.04418150635,
+            "neuron_dendritic_um": 7116.989918022452,
+            "compartments": 1525
+          }
+        },
+        "uniform_shortening": {
+          "morphology_sha256": "9f1b7f3431ee515bf2702e6e354d72c3303b627f30fe1776188b3ad252266b02",
+          "length_um": 7116.990026446244,
+          "apical_forks": 34,
+          "length_error_um": 1.8189894035458565e-12,
+          "mesh": {
+            "input_dc_mohm": 69.7161348800624,
+            "transfer_dc_mohm": 67.42626072461424,
+            "transfer_50hz_mohm": 13.89222992609483,
+            "single_epsp_mv": 0.7467322570800548,
+            "paired_over_single": 1.6400433121036215,
+            "area_um2": 33163.04967605961,
+            "neuron_dendritic_um": 7116.989896912282,
+            "compartments": 813
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 69.7147144656096,
+            "transfer_dc_mohm": 67.42608405522947,
+            "transfer_50hz_mohm": 13.892089342355517,
+            "single_epsp_mv": 0.7467718277155626,
+            "paired_over_single": 1.6401106192254402,
+            "area_um2": 33163.04967605961,
+            "neuron_dendritic_um": 7116.989896912282,
+            "compartments": 1527
+          }
+        },
+        "subtree_removal": {
+          "morphology_sha256": "efd2413955b6c034f5c30eb36f557049397719538aed4970f1b9261923175d24",
+          "length_um": 7116.990026446242,
+          "apical_forks": 32,
+          "length_error_um": 0.0,
+          "mesh": {
+            "input_dc_mohm": 69.70030752707746,
+            "transfer_dc_mohm": 67.41095323186845,
+            "transfer_50hz_mohm": 13.945136969070093,
+            "single_epsp_mv": 0.7486408716582389,
+            "paired_over_single": 1.6387921125846563,
+            "area_um2": 33278.268308961924,
+            "neuron_dendritic_um": 7116.989960490646,
+            "compartments": 805
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 69.69880781946637,
+            "transfer_dc_mohm": 67.41069960062602,
+            "transfer_50hz_mohm": 13.94495713530957,
+            "single_epsp_mv": 0.7486754221250607,
+            "paired_over_single": 1.638856285367879,
+            "area_um2": 33278.268308961924,
+            "neuron_dendritic_um": 7116.989960490646,
+            "compartments": 1531
+          }
+        },
+        "targeted_growth": {
+          "morphology_sha256": "ef2d2f4b8568db20192f2d32fdd805046e5246323b4f8460d36bd20f14340391",
+          "length_um": 7811.054914057306,
+          "apical_forks": 34,
+          "length_error_um": -9.094947017729282e-13,
+          "mesh": {
+            "input_dc_mohm": 66.1794664076372,
+            "transfer_dc_mohm": 64.00575654823514,
+            "transfer_50hz_mohm": 14.052474149135048,
+            "single_epsp_mv": 0.7425534513923253,
+            "paired_over_single": 1.6101509489115453,
+            "area_um2": 36102.56736330426,
+            "neuron_dendritic_um": 7811.054825892011,
+            "compartments": 877
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 66.17804448075597,
+            "transfer_dc_mohm": 64.00551768696327,
+            "transfer_50hz_mohm": 14.052334172588642,
+            "single_epsp_mv": 0.7426177247294987,
+            "paired_over_single": 1.6101676944263195,
+            "area_um2": 36102.56736330426,
+            "neuron_dendritic_um": 7811.054825892011,
+            "compartments": 1669
+          }
+        },
+        "random_growth": {
+          "morphology_sha256": "1a266b3b66eb80556377c37a37c8fa961ed69eb3246b6bb6ec1cbb696e541e9c",
+          "length_um": 7811.054914057306,
+          "apical_forks": 34,
+          "length_error_um": -9.094947017729282e-13,
+          "mesh": {
+            "input_dc_mohm": 65.8422960634286,
+            "transfer_dc_mohm": 63.6796607947008,
+            "transfer_50hz_mohm": 13.844055523417733,
+            "single_epsp_mv": 0.7335737070163475,
+            "paired_over_single": 1.615178137498063,
+            "area_um2": 36054.86975065226,
+            "neuron_dendritic_um": 7811.054864969911,
+            "compartments": 879
+          },
+          "refined_mesh": {
+            "input_dc_mohm": 65.84087965833456,
+            "transfer_dc_mohm": 63.67942148429904,
+            "transfer_50hz_mohm": 13.843905164877096,
+            "single_epsp_mv": 0.7336209537492948,
+            "paired_over_single": 1.6152194726778073,
+            "area_um2": 36054.86975065226,
+            "neuron_dendritic_um": 7811.054864969911,
+            "compartments": 1673
+          }
+        }
+      }
+    }
+  ],
+  "protocol": "morphology-pilots-v1",
+  "reference_revision": "2fce9561ed0410ad089f55697a17e97ace961cab",
+  "code_sha256": {
+    "experiments/common.py": "92f160f49a678fb2b5e95281459ba26e9e2b02290b3f4bdd4d3d2e034c3d02f4",
+    "experiments/passive.py": "0083175349220babdf906a0819426e205c0b8c00a4e4ccbee80a9badb32f6834",
+    "remod/model.py": "7f67233f76003e0e9bec558fd97c68187d2b1c109b4fa34402d6a8856e449076",
+    "remod/metrics.py": "60ead24aee7c5076041bcb59526b2db049b3ed33f4da0f97d9fc2dcf69fc71da",
+    "remod/transforms.py": "9b626dbe5f981e4a0fb8548a852cc8abba89a43621c2fc8c0284ed7d64c9ad89",
+    "study_runner.py": "ddaf67923660b6b3c4b2b8b7aabe2e7817f6cce396de1840b1673d33a3a44907",
+    "remod_engine.py": "870c33ad29d49fba61f848caa1c6e4661024578f03346b2fc685228548c09c9b",
+    "remodeling_actions.py": "bc531915f2b077ae5af803b583f4458f4aa6980bc6bd77a686589b31b850ba94",
+    "swc_parser.py": "ff63a6d8e03ff3b2d70311a9a2c8afea728cdb898724ddfd34ee06e5b41c44c4",
+    "core_utils.py": "a7e0b93837819762df9025e068e67c89e40d4674001590bfb897f0638ce389ce",
+    "length_distribution.txt": "4aa67a64a4704d7a48e4e2f06a254282db139b069697b911a7d0d4d6d5716dfa"
+  },
+  "protocol_sha256": "c64090d530f5d16e770eb06b64506edfb667181c76fb366cccf236fe4557e403",
+  "python": "3.12.15"
+}

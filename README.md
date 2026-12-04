@@ -89,6 +89,8 @@ The CA3 `batch_2015` recipe replays the extra 19% apical pruning pass in the rec
 
 `study benchmark reference-v1` compares the six table entries, 26 archived edited BLA geometries and 231 seeded cell outcomes with a frozen reference. It checks which step failed as well as which cells completed. Use `--format json --output FILE` to save a comparison. The benchmark measures computational reproducibility. [Benchmark definition](benchmarks/README.md)
 
+Two optional research experiments test growth predictions on held-out reconstructions and measure the electrical effects of length-matched apical interventions in NEURON. Each retains the individual cell results and numerical checks. [Protocols, results and commands](experiments/README.md)
+
 `study run` measures fresh edits with the current engine. Its JSON includes per-step seeds, selected segment IDs, exact input and output hashes, per-cell changes, and cohort summaries. CSV exports one row per cell and endpoint. Failed cells remain in both exports and cause the CLI to return status 1. Percent change uses the same eligible pairs on each side. [Measurement and replay definitions](docs/STUDIO.md#paired-studies)
 
 Use `--input-dir PATH` for a directory of local SWCs, repeat `--cell FILE_STEM` for a subset, or pass `--recipe-file PATH` for an ordered JSON array. For example, the following recipe shortens every dendritic tip by 10% and then lengthens 20% of the resulting tips by 5%.
