@@ -33,6 +33,17 @@ Each prediction estimates the tracing plane from the visible reconstruction, end
 
 Tip error is the displacement from the hidden endpoint, averaged over joint completions within each cell and then equally across cells. The three seeds repeat each case. The candidate also increased mean turning-angle error in both archives. Taper had limited discriminating power because the cut and terminal radii agreed on the jointly completed paths. The Lee comparison also changes brain region, source study and species. The evidence favors retaining the current growth default. Predicting a static tracing tests geometric plausibility. It cannot establish how that dendrite grew over time.
 
+### Predicting the endpoint from the visible tangent
+
+Across 1,313 training tips from 21 CA3 cells, the endpoint of a 15 µm suffix advanced an average of 12.50 µm along the final visible tangent, with each cell weighted equally. We used this distance to predict endpoint position on the same hidden tips. The full-length tangent and the existing 5° growth model supplied the two references. Every one of the 348 fixed-model seed attempts completed. This comparison includes all 116 tips. The table averages Euclidean endpoint errors within each cell and then across cells. [Frozen design](tip_location_protocol.md) · [Per-cell and per-tip errors](results/tip-location.json)
+
+| Evaluation archive | Tips | 5° growth model | Full-length tangent | Learned advance |
+| --- | ---: | ---: | ---: | ---: |
+| Claiborne CA3 | 12 | 6.58 µm | 6.52 µm | 5.90 µm |
+| Lee BLA | 104 | 5.55 µm | 5.35 µm | 5.24 µm |
+
+The learned advance improved mean cell error against both references in all three Claiborne cells and in 19 of 26 Lee cells. When each of the five training archives was withheld in turn, the learned advance beat the full-length tangent on Barrionuevo, Jaffe and Turner and increased error on Amaral and Pozzo-Miller. The estimator predicts a location for a tip on these previously studied reconstructions. The original growth experiment tests a generated path and its taper. [Point estimator](tip_location.py)
+
 The five recurring BLA failures in the full reference recipes have a separate explanation. At the rejected step in every case, even the most favorable 3D azimuth would move at least one endpoint inward by 0.041–2.291 µm. Two were bifurcations and three were single continuations. More azimuth draws on the same 5° cone cannot satisfy both constraints. Two of the 104 held-out Lee paths also contained a real inward step. Those observations motivate testing an explicit rule for occasional inward growth on fresh reconstructions. [Failure geometry and scripts to reproduce it](results/failure-geometry.json)
 
 ## Reproduce the pilots
@@ -42,6 +53,7 @@ From the REMOD root, use a Python 3.12 environment with NumPy 2.5.5 and the opti
 ```sh
 python -m experiments.passive --output passive.json
 python -m experiments.growth --output growth.json
+python -m experiments.tip_location --output tip-location.json
 python -m experiments.failure_geometry --output failure-geometry.json
 ```
 

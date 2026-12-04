@@ -1,0 +1,9 @@
+# Predicting the location of a hidden dendritic tip
+
+The last 15 µm of a curved dendrite generally advance less than 15 µm along its incoming direction. Test whether the average forward displacement measured on other cells improves a point forecast for the missing endpoint.
+
+Use the same CA3 training cohort and 20 µm terminal sampling rule as the [growth pilot](protocol.json). The final visible 5 µm define a unit tangent at the cut. For each training tip, project the displacement from cut to observed tip onto that tangent. Average the projections within each cell and then across cells. Constrain this distance to the interval from 0 to 15 µm. This single coefficient minimizes cell-weighted mean squared endpoint error among forecasts constrained to the visible tangent and this interval. The fixed geometric reference projects the full 15 µm straight ahead.
+
+Use the growth pilot's three Claiborne CA3 cells and 26 Lee BLA cells, its four preselected tips per cell and its three fixed-model seeds. Each deterministic forecast receives only the last two visible points. Score each tip once by Euclidean distance to its actual endpoint. For the existing 5° growth model, average errors across completed seeds at that tip and report failures. Average tip errors within each cell and report the mean across cells separately by archive. Compare the learned projection with both references and count the cells improving against each. Also repeat the tangent comparison across all eligible complete training cells by withholding each source archive entirely from coefficient estimation in turn.
+
+These reconstructions have appeared in earlier research. This experiment evaluates endpoint localization on archived geometry. It does not reconstruct the hidden path or test a biological growth mechanism.

@@ -1,0 +1,1390 @@
+{
+  "numpy_version": "2.5.5",
+  "hidden_cable_um": 15,
+  "learned_advance_um": 12.495825571136862,
+  "training_cells": 21,
+  "training_tips": 1313,
+  "held_archives": {
+    "Claiborne": {
+      "cells": 3,
+      "tips": 12,
+      "mean_cell_error_um": {
+        "straight_um": 6.520550580886676,
+        "learned_um": 5.900313786378063,
+        "fixed_um": 6.576877919462948
+      },
+      "cells_improved": {
+        "straight_um": 3,
+        "fixed_um": 3
+      },
+      "by_cell": [
+        {
+          "cell": "11199101.CNG",
+          "tips": 4,
+          "straight_um": 6.125008068982961,
+          "learned_um": 5.708244340411832,
+          "fixed_um": 6.351498824300947
+        },
+        {
+          "cell": "2109201.CNG",
+          "tips": 4,
+          "straight_um": 7.507339628959533,
+          "learned_um": 6.5980891121747,
+          "fixed_um": 7.673610675515524
+        },
+        {
+          "cell": "2189202.CNG",
+          "tips": 4,
+          "straight_um": 5.929304044717532,
+          "learned_um": 5.394607906547657,
+          "fixed_um": 5.705524258572375
+        }
+      ]
+    },
+    "Lee": {
+      "cells": 26,
+      "tips": 104,
+      "mean_cell_error_um": {
+        "straight_um": 5.350832095937333,
+        "learned_um": 5.242043863724226,
+        "fixed_um": 5.552981482371731
+      },
+      "cells_improved": {
+        "straight_um": 19,
+        "fixed_um": 19
+      },
+      "by_cell": [
+        {
+          "cell": "N-1-1-2-3-R.CNG",
+          "tips": 4,
+          "straight_um": 3.7838378068901113,
+          "learned_um": 3.3445647751669867,
+          "fixed_um": 3.980379156003092
+        },
+        {
+          "cell": "N-10-1-3-4-L.CNG",
+          "tips": 4,
+          "straight_um": 5.476533759182308,
+          "learned_um": 5.577310995877076,
+          "fixed_um": 6.2441831245378925
+        },
+        {
+          "cell": "N-10-5-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 7.523062120462233,
+          "learned_um": 7.096394630431103,
+          "fixed_um": 7.696036916488209
+        },
+        {
+          "cell": "N-11-1-3-5R-L.CNG",
+          "tips": 4,
+          "straight_um": 5.840315019252418,
+          "learned_um": 5.554055894786881,
+          "fixed_um": 6.009529946888208
+        },
+        {
+          "cell": "N-11-5-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 4.210371303562797,
+          "learned_um": 4.114805348016571,
+          "fixed_um": 4.485295737076305
+        },
+        {
+          "cell": "N-12-4-3-2R-L.CNG",
+          "tips": 4,
+          "straight_um": 5.490887592637576,
+          "learned_um": 5.305315722724409,
+          "fixed_um": 4.841332460024193
+        },
+        {
+          "cell": "N-12-7-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 2.060963545760409,
+          "learned_um": 2.965743853640997,
+          "fixed_um": 2.3914188381664303
+        },
+        {
+          "cell": "N-13-4-3-4-R.CNG",
+          "tips": 4,
+          "straight_um": 4.640005632098243,
+          "learned_um": 4.5230798826205545,
+          "fixed_um": 5.398623618745508
+        },
+        {
+          "cell": "N-14-4-3-4-R.CNG",
+          "tips": 4,
+          "straight_um": 4.311883661371666,
+          "learned_um": 4.36201353219527,
+          "fixed_um": 4.65621809714842
+        },
+        {
+          "cell": "N-16-4-3-4-R.CNG",
+          "tips": 4,
+          "straight_um": 6.633190700500198,
+          "learned_um": 6.360291098692296,
+          "fixed_um": 6.241466232490786
+        },
+        {
+          "cell": "N-17-3-3-1-R.CNG",
+          "tips": 4,
+          "straight_um": 6.4822480650691725,
+          "learned_um": 6.041348447934346,
+          "fixed_um": 6.298943508892759
+        },
+        {
+          "cell": "N-17-7-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 6.053172128120776,
+          "learned_um": 5.990793464933349,
+          "fixed_um": 6.063282258279982
+        },
+        {
+          "cell": "N-18-3-3-1-R.CNG",
+          "tips": 4,
+          "straight_um": 9.685351642641912,
+          "learned_um": 8.9560977558093,
+          "fixed_um": 9.681039418444074
+        },
+        {
+          "cell": "N-19-3-3-1-R.CNG",
+          "tips": 4,
+          "straight_um": 6.6481966776683095,
+          "learned_um": 6.367297076325503,
+          "fixed_um": 6.848366930137945
+        },
+        {
+          "cell": "N-2-1-2-3-R.CNG",
+          "tips": 4,
+          "straight_um": 5.141184100071849,
+          "learned_um": 4.545440426624303,
+          "fixed_um": 5.580273543128081
+        },
+        {
+          "cell": "N-3-1-3-1-R.CNG",
+          "tips": 4,
+          "straight_um": 3.1473203753019794,
+          "learned_um": 2.8318392204458345,
+          "fixed_um": 3.5187116930467415
+        },
+        {
+          "cell": "N-3-5-3-5R.CNG",
+          "tips": 4,
+          "straight_um": 4.560506073816346,
+          "learned_um": 4.568504321500075,
+          "fixed_um": 5.20213212155131
+        },
+        {
+          "cell": "N-4-1-3-2-L.CNG",
+          "tips": 4,
+          "straight_um": 6.674681566947658,
+          "learned_um": 6.460879738872275,
+          "fixed_um": 7.37495485820341
+        },
+        {
+          "cell": "N-4-5-3-5R.CNG",
+          "tips": 4,
+          "straight_um": 2.4038544124831054,
+          "learned_um": 3.416117404401471,
+          "fixed_um": 3.2251920805198884
+        },
+        {
+          "cell": "N-5-1-3-3-L.CNG",
+          "tips": 4,
+          "straight_um": 6.328385181731785,
+          "learned_um": 6.201533463121169,
+          "fixed_um": 6.158183184093431
+        },
+        {
+          "cell": "N-5-5-3-5R.CNG",
+          "tips": 4,
+          "straight_um": 4.483577163589882,
+          "learned_um": 4.269636387562482,
+          "fixed_um": 4.624491988607124
+        },
+        {
+          "cell": "N-6-5-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 6.2750120835796315,
+          "learned_um": 6.185109512362461,
+          "fixed_um": 5.958933280367249
+        },
+        {
+          "cell": "N-7-1-3-3-L.CNG",
+          "tips": 4,
+          "straight_um": 2.293064710305429,
+          "learned_um": 2.545308490019448,
+          "fixed_um": 2.666192535775604
+        },
+        {
+          "cell": "N-7-5-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 4.848044076966631,
+          "learned_um": 5.173579681878006,
+          "fixed_um": 4.809979248309645
+        },
+        {
+          "cell": "N-8-5-3-5L.CNG",
+          "tips": 4,
+          "straight_um": 7.093992974394018,
+          "learned_um": 6.810423069362801,
+          "fixed_um": 7.2974841536716095
+        },
+        {
+          "cell": "N-9-1-3-3-L.CNG",
+          "tips": 4,
+          "straight_um": 7.031992119964222,
+          "learned_um": 6.725656261524923,
+          "fixed_um": 7.124873611067117
+        }
+      ]
+    }
+  },
+  "leave_one_training_archive_out": {
+    "Amaral": {
+      "training_advance_um": 10.909226937980382,
+      "cells": 12,
+      "tips": 827,
+      "mean_cell_error_um": {
+        "straight_um": 4.283675538828111,
+        "learned_um": 5.389300664098024
+      },
+      "cells_improved": {
+        "straight_um": 0
+      },
+      "by_cell": [
+        {
+          "cell": "c11471.CNG",
+          "tips": 58,
+          "straight_um": 3.9500105577194025,
+          "learned_um": 5.252137258142129
+        },
+        {
+          "cell": "c12873.CNG",
+          "tips": 64,
+          "straight_um": 3.835564810077461,
+          "learned_um": 5.137285465963491
+        },
+        {
+          "cell": "c12877.CNG",
+          "tips": 68,
+          "straight_um": 3.986273029130009,
+          "learned_um": 5.15849664392042
+        },
+        {
+          "cell": "c12973.CNG",
+          "tips": 61,
+          "straight_um": 4.257240034238291,
+          "learned_um": 5.41924864523897
+        },
+        {
+          "cell": "c30573.CNG",
+          "tips": 75,
+          "straight_um": 4.659689459194102,
+          "learned_um": 5.727983526513995
+        },
+        {
+          "cell": "c31162.CNG",
+          "tips": 69,
+          "straight_um": 4.501046918952828,
+          "learned_um": 5.379042924695512
+        },
+        {
+          "cell": "c53063.CNG",
+          "tips": 69,
+          "straight_um": 4.372897272970428,
+          "learned_um": 5.535645986543388
+        },
+        {
+          "cell": "c60361.CNG",
+          "tips": 77,
+          "straight_um": 5.209148721198709,
+          "learned_um": 5.897233654017129
+        },
+        {
+          "cell": "c60463.CNG",
+          "tips": 65,
+          "straight_um": 3.782597251398136,
+          "learned_um": 5.060709895117133
+        },
+        {
+          "cell": "c62563.CNG",
+          "tips": 80,
+          "straight_um": 4.443230993503013,
+          "learned_um": 5.406314864333628
+        },
+        {
+          "cell": "c73164.CNG",
+          "tips": 77,
+          "straight_um": 4.309925255216797,
+          "learned_um": 5.347237564366295
+        },
+        {
+          "cell": "c80764.CNG",
+          "tips": 64,
+          "straight_um": 4.0964821623381535,
+          "learned_um": 5.350271540324195
+        }
+      ]
+    },
+    "Barrionuevo": {
+      "training_advance_um": 12.802492112795207,
+      "cells": 4,
+      "tips": 240,
+      "mean_cell_error_um": {
+        "straight_um": 7.027610338167575,
+        "learned_um": 6.461737610411739
+      },
+      "cells_improved": {
+        "straight_um": 4
+      },
+      "by_cell": [
+        {
+          "cell": "cell3zr.CNG",
+          "tips": 51,
+          "straight_um": 9.050270959313222,
+          "learned_um": 8.19788848714098
+        },
+        {
+          "cell": "cell4zr.CNG",
+          "tips": 64,
+          "straight_um": 5.918037605020721,
+          "learned_um": 5.520499289106763
+        },
+        {
+          "cell": "cell6zr.CNG",
+          "tips": 67,
+          "straight_um": 6.606143313211337,
+          "learned_um": 6.196543509971662
+        },
+        {
+          "cell": "cell8zr.CNG",
+          "tips": 58,
+          "straight_um": 6.53598947512502,
+          "learned_um": 5.932019155427552
+        }
+      ]
+    },
+    "Jaffe": {
+      "training_advance_um": 12.676649181844867,
+      "cells": 2,
+      "tips": 99,
+      "mean_cell_error_um": {
+        "straight_um": 6.998043353409116,
+        "learned_um": 5.963925731208095
+      },
+      "cells_improved": {
+        "straight_um": 2
+      },
+      "by_cell": [
+        {
+          "cell": "960824c.CNG",
+          "tips": 47,
+          "straight_um": 6.855395410166446,
+          "learned_um": 5.670669443547859
+        },
+        {
+          "cell": "960924b.CNG",
+          "tips": 52,
+          "straight_um": 7.140691296651785,
+          "learned_um": 6.257182018868329
+        }
+      ]
+    },
+    "Pozzo-Miller": {
+      "training_advance_um": 12.483085827655268,
+      "cells": 2,
+      "tips": 98,
+      "mean_cell_error_um": {
+        "straight_um": 4.740794086248711,
+        "learned_um": 5.020489186279178
+      },
+      "cells_improved": {
+        "straight_um": 0
+      },
+      "by_cell": [
+        {
+          "cell": "cell1-3a-CA3.CNG",
+          "tips": 57,
+          "straight_um": 3.6959195152708593,
+          "learned_um": 4.097296009974446
+        },
+        {
+          "cell": "cell2-3a-CA3.CNG",
+          "tips": 41,
+          "straight_um": 5.785668657226561,
+          "learned_um": 5.94368236258391
+        }
+      ]
+    },
+    "Turner": {
+      "training_advance_um": 12.789448721782597,
+      "cells": 1,
+      "tips": 49,
+      "mean_cell_error_um": {
+        "straight_um": 10.874248782413904,
+        "learned_um": 9.894191807902672
+      },
+      "cells_improved": {
+        "straight_um": 1
+      },
+      "by_cell": [
+        {
+          "cell": "l22.CNG",
+          "tips": 49,
+          "straight_um": 10.874248782413904,
+          "learned_um": 9.894191807902672
+        }
+      ]
+    }
+  },
+  "held_tips": [
+    {
+      "cell": "11199101.CNG",
+      "branch": 800,
+      "fixed_completions": 3,
+      "straight_um": 2.1544554402828275,
+      "learned_um": 1.8238665455800989,
+      "fixed_um": 1.9024914347314288
+    },
+    {
+      "cell": "11199101.CNG",
+      "branch": 1409,
+      "fixed_completions": 3,
+      "straight_um": 10.11451227444574,
+      "learned_um": 9.347191714214027,
+      "fixed_um": 11.247083678670737
+    },
+    {
+      "cell": "11199101.CNG",
+      "branch": 953,
+      "fixed_completions": 3,
+      "straight_um": 6.67678549233848,
+      "learned_um": 6.179940481878736,
+      "fixed_um": 6.133576044389725
+    },
+    {
+      "cell": "11199101.CNG",
+      "branch": 468,
+      "fixed_completions": 3,
+      "straight_um": 5.554279068864797,
+      "learned_um": 5.481978619974466,
+      "fixed_um": 6.122844139411895
+    },
+    {
+      "cell": "2109201.CNG",
+      "branch": 512,
+      "fixed_completions": 3,
+      "straight_um": 10.701644927553216,
+      "learned_um": 9.625372430185987,
+      "fixed_um": 10.865640606595552
+    },
+    {
+      "cell": "2109201.CNG",
+      "branch": 1544,
+      "fixed_completions": 3,
+      "straight_um": 5.770707808472405,
+      "learned_um": 5.403562682758585,
+      "fixed_um": 5.495539597996778
+    },
+    {
+      "cell": "2109201.CNG",
+      "branch": 1767,
+      "fixed_completions": 3,
+      "straight_um": 6.501220628046184,
+      "learned_um": 6.320888712020602,
+      "fixed_um": 6.81714845772116
+    },
+    {
+      "cell": "2109201.CNG",
+      "branch": 1716,
+      "fixed_completions": 3,
+      "straight_um": 7.055785151766327,
+      "learned_um": 5.042532623733624,
+      "fixed_um": 7.516114039748604
+    },
+    {
+      "cell": "2189202.CNG",
+      "branch": 1656,
+      "fixed_completions": 3,
+      "straight_um": 2.78640855619524,
+      "learned_um": 2.712268580371175,
+      "fixed_um": 2.6775481552841036
+    },
+    {
+      "cell": "2189202.CNG",
+      "branch": 2339,
+      "fixed_completions": 3,
+      "straight_um": 5.824903935898578,
+      "learned_um": 4.857391135968533,
+      "fixed_um": 5.796798957421946
+    },
+    {
+      "cell": "2189202.CNG",
+      "branch": 160,
+      "fixed_completions": 3,
+      "straight_um": 5.829457497641427,
+      "learned_um": 5.217273723565213,
+      "fixed_um": 5.242710675584506
+    },
+    {
+      "cell": "2189202.CNG",
+      "branch": 2126,
+      "fixed_completions": 3,
+      "straight_um": 9.276446189134882,
+      "learned_um": 8.791498186285708,
+      "fixed_um": 9.105039245998944
+    },
+    {
+      "cell": "N-1-1-2-3-R.CNG",
+      "branch": 449,
+      "fixed_completions": 3,
+      "straight_um": 4.001934159416471,
+      "learned_um": 3.837565491042993,
+      "fixed_um": 3.8025083204892467
+    },
+    {
+      "cell": "N-1-1-2-3-R.CNG",
+      "branch": 432,
+      "fixed_completions": 3,
+      "straight_um": 7.373963732454926,
+      "learned_um": 6.959548406962107,
+      "fixed_um": 7.673029509206634
+    },
+    {
+      "cell": "N-1-1-2-3-R.CNG",
+      "branch": 482,
+      "fixed_completions": 3,
+      "straight_um": 1.151985798286385,
+      "learned_um": 1.9359008045290922,
+      "fixed_um": 1.5976196479210525
+    },
+    {
+      "cell": "N-1-1-2-3-R.CNG",
+      "branch": 324,
+      "fixed_completions": 3,
+      "straight_um": 2.6074675374026635,
+      "learned_um": 0.6452443981337548,
+      "fixed_um": 2.848359146395435
+    },
+    {
+      "cell": "N-10-1-3-4-L.CNG",
+      "branch": 49,
+      "fixed_completions": 3,
+      "straight_um": 12.77740968809535,
+      "learned_um": 11.512996877278427,
+      "fixed_um": 12.912365750254612
+    },
+    {
+      "cell": "N-10-1-3-4-L.CNG",
+      "branch": 734,
+      "fixed_completions": 3,
+      "straight_um": 5.454869730345735,
+      "learned_um": 4.938878525151143,
+      "fixed_um": 5.788277436244268
+    },
+    {
+      "cell": "N-10-1-3-4-L.CNG",
+      "branch": 84,
+      "fixed_completions": 3,
+      "straight_um": 0.26811387335713666,
+      "learned_um": 2.3016139188123232,
+      "fixed_um": 1.6107903658086755
+    },
+    {
+      "cell": "N-10-1-3-4-L.CNG",
+      "branch": 305,
+      "fixed_completions": 3,
+      "straight_um": 3.405741744931011,
+      "learned_um": 3.5557546622664113,
+      "fixed_um": 4.6652989458440155
+    },
+    {
+      "cell": "N-10-5-3-5L.CNG",
+      "branch": 138,
+      "fixed_completions": 3,
+      "straight_um": 2.829936537018418,
+      "learned_um": 3.055697361331155,
+      "fixed_um": 1.68566377262951
+    },
+    {
+      "cell": "N-10-5-3-5L.CNG",
+      "branch": 536,
+      "fixed_completions": 3,
+      "straight_um": 3.2382326392587184,
+      "learned_um": 3.626853588535748,
+      "fixed_um": 4.33100607055189
+    },
+    {
+      "cell": "N-10-5-3-5L.CNG",
+      "branch": 361,
+      "fixed_completions": 3,
+      "straight_um": 12.466534700821773,
+      "learned_um": 11.357886428922479,
+      "fixed_um": 13.31036258318389
+    },
+    {
+      "cell": "N-10-5-3-5L.CNG",
+      "branch": 615,
+      "fixed_completions": 3,
+      "straight_um": 11.557544604750023,
+      "learned_um": 10.34514114293503,
+      "fixed_um": 11.457115239587548
+    },
+    {
+      "cell": "N-11-1-3-5R-L.CNG",
+      "branch": 285,
+      "fixed_completions": 3,
+      "straight_um": 3.962724642478246,
+      "learned_um": 4.182757289764173,
+      "fixed_um": 3.3913573056540995
+    },
+    {
+      "cell": "N-11-1-3-5R-L.CNG",
+      "branch": 891,
+      "fixed_completions": 3,
+      "straight_um": 9.264509989298418,
+      "learned_um": 7.620000135789735,
+      "fixed_um": 9.585934218876368
+    },
+    {
+      "cell": "N-11-1-3-5R-L.CNG",
+      "branch": 751,
+      "fixed_completions": 3,
+      "straight_um": 0.6604688719338628,
+      "learned_um": 2.169493891253222,
+      "fixed_um": 1.8076844020059344
+    },
+    {
+      "cell": "N-11-1-3-5R-L.CNG",
+      "branch": 780,
+      "fixed_completions": 3,
+      "straight_um": 9.473556573299145,
+      "learned_um": 8.243972262340392,
+      "fixed_um": 9.253143861016433
+    },
+    {
+      "cell": "N-11-5-3-5L.CNG",
+      "branch": 837,
+      "fixed_completions": 3,
+      "straight_um": 3.907585638940898,
+      "learned_um": 4.234704434513217,
+      "fixed_um": 4.944232138644392
+    },
+    {
+      "cell": "N-11-5-3-5L.CNG",
+      "branch": 780,
+      "fixed_completions": 3,
+      "straight_um": 0.7838275420003638,
+      "learned_um": 1.763531068513689,
+      "fixed_um": 1.8183597424566569
+    },
+    {
+      "cell": "N-11-5-3-5L.CNG",
+      "branch": 658,
+      "fixed_completions": 3,
+      "straight_um": 7.130538719171424,
+      "learned_um": 6.0922560280430025,
+      "fixed_um": 6.48509057528325
+    },
+    {
+      "cell": "N-11-5-3-5L.CNG",
+      "branch": 341,
+      "fixed_completions": 3,
+      "straight_um": 5.019533314138505,
+      "learned_um": 4.368729860996373,
+      "fixed_um": 4.6935004919209184
+    },
+    {
+      "cell": "N-12-4-3-2R-L.CNG",
+      "branch": 511,
+      "fixed_completions": 3,
+      "straight_um": 9.814043823366601,
+      "learned_um": 9.233669898834028,
+      "fixed_um": 9.74515627270963
+    },
+    {
+      "cell": "N-12-4-3-2R-L.CNG",
+      "branch": 78,
+      "fixed_completions": 3,
+      "straight_um": 2.347548764457933,
+      "learned_um": 1.8815389237374198,
+      "fixed_um": 2.330235410410253
+    },
+    {
+      "cell": "N-12-4-3-2R-L.CNG",
+      "branch": 374,
+      "fixed_completions": 3,
+      "straight_um": 6.675742907585085,
+      "learned_um": 6.5472913212623105,
+      "fixed_um": 5.113930765809794
+    },
+    {
+      "cell": "N-12-4-3-2R-L.CNG",
+      "branch": 17,
+      "fixed_completions": 3,
+      "straight_um": 3.1262148751406853,
+      "learned_um": 3.5587627470638776,
+      "fixed_um": 2.176007391167097
+    },
+    {
+      "cell": "N-12-7-3-5L.CNG",
+      "branch": 311,
+      "fixed_completions": 3,
+      "straight_um": 3.1953069550039337,
+      "learned_um": 3.54209160881309,
+      "fixed_um": 2.8972528623113027
+    },
+    {
+      "cell": "N-12-7-3-5L.CNG",
+      "branch": 847,
+      "fixed_completions": 3,
+      "straight_um": 1.1535436157045105,
+      "learned_um": 2.685420444410301,
+      "fixed_um": 1.0364433191542972
+    },
+    {
+      "cell": "N-12-7-3-5L.CNG",
+      "branch": 63,
+      "fixed_completions": 3,
+      "straight_um": 2.1432160491510435,
+      "learned_um": 3.087459233839126,
+      "fixed_um": 3.0749632886902387
+    },
+    {
+      "cell": "N-12-7-3-5L.CNG",
+      "branch": 87,
+      "fixed_completions": 3,
+      "straight_um": 1.7517875631821487,
+      "learned_um": 2.54800412750147,
+      "fixed_um": 2.557015882509883
+    },
+    {
+      "cell": "N-13-4-3-4-R.CNG",
+      "branch": 425,
+      "fixed_completions": 3,
+      "straight_um": 7.808497019446548,
+      "learned_um": 7.396585755799207,
+      "fixed_um": 8.770031345403584
+    },
+    {
+      "cell": "N-13-4-3-4-R.CNG",
+      "branch": 575,
+      "fixed_completions": 3,
+      "straight_um": 5.799640314276004,
+      "learned_um": 5.206439453960199,
+      "fixed_um": 5.472780544928308
+    },
+    {
+      "cell": "N-13-4-3-4-R.CNG",
+      "branch": 346,
+      "fixed_completions": 3,
+      "straight_um": 2.3056810574153728,
+      "learned_um": 3.202381729664852,
+      "fixed_um": 3.944044399133737
+    },
+    {
+      "cell": "N-13-4-3-4-R.CNG",
+      "branch": 655,
+      "fixed_completions": 3,
+      "straight_um": 2.646204137255044,
+      "learned_um": 2.2869125910579595,
+      "fixed_um": 3.4076381855164026
+    },
+    {
+      "cell": "N-14-4-3-4-R.CNG",
+      "branch": 380,
+      "fixed_completions": 3,
+      "straight_um": 0.42601499501649087,
+      "learned_um": 2.1576814320701736,
+      "fixed_um": 1.464098212574436
+    },
+    {
+      "cell": "N-14-4-3-4-R.CNG",
+      "branch": 579,
+      "fixed_completions": 3,
+      "straight_um": 5.168427461717239,
+      "learned_um": 4.890677646047671,
+      "fixed_um": 6.211904245371222
+    },
+    {
+      "cell": "N-14-4-3-4-R.CNG",
+      "branch": 750,
+      "fixed_completions": 3,
+      "straight_um": 8.400419616776398,
+      "learned_um": 7.6154017801917435,
+      "fixed_um": 7.598538456947283
+    },
+    {
+      "cell": "N-14-4-3-4-R.CNG",
+      "branch": 429,
+      "fixed_completions": 3,
+      "straight_um": 3.252672571976534,
+      "learned_um": 2.784293270471493,
+      "fixed_um": 3.3503314737007406
+    },
+    {
+      "cell": "N-16-4-3-4-R.CNG",
+      "branch": 522,
+      "fixed_completions": 3,
+      "straight_um": 6.105414430131863,
+      "learned_um": 5.551782101394256,
+      "fixed_um": 6.207616454978761
+    },
+    {
+      "cell": "N-16-4-3-4-R.CNG",
+      "branch": 95,
+      "fixed_completions": 3,
+      "straight_um": 3.4060969341169662,
+      "learned_um": 3.7966779043682277,
+      "fixed_um": 2.7647879834285503
+    },
+    {
+      "cell": "N-16-4-3-4-R.CNG",
+      "branch": 117,
+      "fixed_completions": 3,
+      "straight_um": 14.604830387555605,
+      "learned_um": 13.26370093064361,
+      "fixed_um": 13.586301319224217
+    },
+    {
+      "cell": "N-16-4-3-4-R.CNG",
+      "branch": 996,
+      "fixed_completions": 3,
+      "straight_um": 2.416421050196359,
+      "learned_um": 2.8290034583630916,
+      "fixed_um": 2.407159172331615
+    },
+    {
+      "cell": "N-17-3-3-1-R.CNG",
+      "branch": 499,
+      "fixed_completions": 3,
+      "straight_um": 9.918701837444154,
+      "learned_um": 8.933820114104396,
+      "fixed_um": 9.729497094773755
+    },
+    {
+      "cell": "N-17-3-3-1-R.CNG",
+      "branch": 421,
+      "fixed_completions": 3,
+      "straight_um": 6.48213883682042,
+      "learned_um": 5.8185117098466215,
+      "fixed_um": 6.503740819206745
+    },
+    {
+      "cell": "N-17-3-3-1-R.CNG",
+      "branch": 639,
+      "fixed_completions": 3,
+      "straight_um": 2.060176197640271,
+      "learned_um": 2.2864666005922336,
+      "fixed_um": 1.518945177240245
+    },
+    {
+      "cell": "N-17-3-3-1-R.CNG",
+      "branch": 518,
+      "fixed_completions": 3,
+      "straight_um": 7.467975388371844,
+      "learned_um": 7.126595367194131,
+      "fixed_um": 7.443590944350289
+    },
+    {
+      "cell": "N-17-7-3-5L.CNG",
+      "branch": 137,
+      "fixed_completions": 3,
+      "straight_um": 7.480912805325262,
+      "learned_um": 7.180896899672263,
+      "fixed_um": 7.641130906385564
+    },
+    {
+      "cell": "N-17-7-3-5L.CNG",
+      "branch": 416,
+      "fixed_completions": 3,
+      "straight_um": 4.317420526074122,
+      "learned_um": 4.384060525171402,
+      "fixed_um": 5.030894328901501
+    },
+    {
+      "cell": "N-17-7-3-5L.CNG",
+      "branch": 718,
+      "fixed_completions": 3,
+      "straight_um": 3.682581944961475,
+      "learned_um": 4.132004241401022,
+      "fixed_um": 3.278726616790875
+    },
+    {
+      "cell": "N-17-7-3-5L.CNG",
+      "branch": 537,
+      "fixed_completions": 3,
+      "straight_um": 8.731773236122244,
+      "learned_um": 8.266212193488707,
+      "fixed_um": 8.302377181041988
+    },
+    {
+      "cell": "N-18-3-3-1-R.CNG",
+      "branch": 441,
+      "fixed_completions": 3,
+      "straight_um": 5.379589263669697,
+      "learned_um": 5.254846632678467,
+      "fixed_um": 4.875105030403516
+    },
+    {
+      "cell": "N-18-3-3-1-R.CNG",
+      "branch": 34,
+      "fixed_completions": 3,
+      "straight_um": 17.12853327771969,
+      "learned_um": 15.507404534702943,
+      "fixed_um": 16.688605884029823
+    },
+    {
+      "cell": "N-18-3-3-1-R.CNG",
+      "branch": 313,
+      "fixed_completions": 3,
+      "straight_um": 5.173429696966487,
+      "learned_um": 5.1523542770935205,
+      "fixed_um": 5.557095884196276
+    },
+    {
+      "cell": "N-18-3-3-1-R.CNG",
+      "branch": 281,
+      "fixed_completions": 3,
+      "straight_um": 11.059854332211774,
+      "learned_um": 9.909785578762271,
+      "fixed_um": 11.603350875146681
+    },
+    {
+      "cell": "N-19-3-3-1-R.CNG",
+      "branch": 166,
+      "fixed_completions": 3,
+      "straight_um": 10.437849344546768,
+      "learned_um": 9.766613346207288,
+      "fixed_um": 11.109071549442966
+    },
+    {
+      "cell": "N-19-3-3-1-R.CNG",
+      "branch": 143,
+      "fixed_completions": 3,
+      "straight_um": 6.529015729414124,
+      "learned_um": 6.368060020306342,
+      "fixed_um": 6.1275396586476045
+    },
+    {
+      "cell": "N-19-3-3-1-R.CNG",
+      "branch": 831,
+      "fixed_completions": 3,
+      "straight_um": 2.1954089928861986,
+      "learned_um": 2.2991560158997855,
+      "fixed_um": 2.7516410260253927
+    },
+    {
+      "cell": "N-19-3-3-1-R.CNG",
+      "branch": 393,
+      "fixed_completions": 3,
+      "straight_um": 7.430512643826149,
+      "learned_um": 7.035358922888596,
+      "fixed_um": 7.405215486435817
+    },
+    {
+      "cell": "N-2-1-2-3-R.CNG",
+      "branch": 345,
+      "fixed_completions": 3,
+      "straight_um": 2.6770573672756433,
+      "learned_um": 2.231109834195701,
+      "fixed_um": 3.5974181363065814
+    },
+    {
+      "cell": "N-2-1-2-3-R.CNG",
+      "branch": 508,
+      "fixed_completions": 3,
+      "straight_um": 2.3609805734524034,
+      "learned_um": 2.6156900963287213,
+      "fixed_um": 2.9643126443148877
+    },
+    {
+      "cell": "N-2-1-2-3-R.CNG",
+      "branch": 445,
+      "fixed_completions": 3,
+      "straight_um": 7.779653548846003,
+      "learned_um": 6.842742656275276,
+      "fixed_um": 7.525905444010779
+    },
+    {
+      "cell": "N-2-1-2-3-R.CNG",
+      "branch": 695,
+      "fixed_completions": 3,
+      "straight_um": 7.7470449107133454,
+      "learned_um": 6.492219119697514,
+      "fixed_um": 8.233457947880076
+    },
+    {
+      "cell": "N-3-1-3-1-R.CNG",
+      "branch": 799,
+      "fixed_completions": 3,
+      "straight_um": 6.95479896193842,
+      "learned_um": 6.798964695778465,
+      "fixed_um": 7.256054508783057
+    },
+    {
+      "cell": "N-3-1-3-1-R.CNG",
+      "branch": 654,
+      "fixed_completions": 3,
+      "straight_um": 1.9528756960721878,
+      "learned_um": 1.105331570227878,
+      "fixed_um": 2.599250952677598
+    },
+    {
+      "cell": "N-3-1-3-1-R.CNG",
+      "branch": 24,
+      "fixed_completions": 3,
+      "straight_um": 1.9935260132123713,
+      "learned_um": 1.6261695231491458,
+      "fixed_um": 2.053932269929547
+    },
+    {
+      "cell": "N-3-1-3-1-R.CNG",
+      "branch": 314,
+      "fixed_completions": 3,
+      "straight_um": 1.6880808299849381,
+      "learned_um": 1.79689109262785,
+      "fixed_um": 2.165609040796764
+    },
+    {
+      "cell": "N-3-5-3-5R.CNG",
+      "branch": 520,
+      "fixed_completions": 3,
+      "straight_um": 4.984058602456543,
+      "learned_um": 4.899907377469705,
+      "fixed_um": 5.389376515408884
+    },
+    {
+      "cell": "N-3-5-3-5R.CNG",
+      "branch": 181,
+      "fixed_completions": 3,
+      "straight_um": 9.696219792288053,
+      "learned_um": 8.72241575430531,
+      "fixed_um": 10.899485097229888
+    },
+    {
+      "cell": "N-3-5-3-5R.CNG",
+      "branch": 73,
+      "fixed_completions": 3,
+      "straight_um": 1.1792769152052336,
+      "learned_um": 1.5524328163734251,
+      "fixed_um": 1.4406852472276483
+    },
+    {
+      "cell": "N-3-5-3-5R.CNG",
+      "branch": 619,
+      "fixed_completions": 3,
+      "straight_um": 2.382468985315555,
+      "learned_um": 3.0992613378518628,
+      "fixed_um": 3.078981626338821
+    },
+    {
+      "cell": "N-4-1-3-2-L.CNG",
+      "branch": 326,
+      "fixed_completions": 3,
+      "straight_um": 13.739565982678037,
+      "learned_um": 12.65495284517874,
+      "fixed_um": 14.101055385767197
+    },
+    {
+      "cell": "N-4-1-3-2-L.CNG",
+      "branch": 439,
+      "fixed_completions": 3,
+      "straight_um": 7.145396341600946,
+      "learned_um": 5.970941214966966,
+      "fixed_um": 7.171150533534522
+    },
+    {
+      "cell": "N-4-1-3-2-L.CNG",
+      "branch": 918,
+      "fixed_completions": 3,
+      "straight_um": 0.6655899181120747,
+      "learned_um": 2.308305306058199,
+      "fixed_um": 1.9716724016422345
+    },
+    {
+      "cell": "N-4-1-3-2-L.CNG",
+      "branch": 811,
+      "fixed_completions": 3,
+      "straight_um": 5.148174025399577,
+      "learned_um": 4.909319589285194,
+      "fixed_um": 6.255941111869689
+    },
+    {
+      "cell": "N-4-5-3-5R.CNG",
+      "branch": 554,
+      "fixed_completions": 3,
+      "straight_um": 0.8017063901169821,
+      "learned_um": 2.278884503135281,
+      "fixed_um": 2.277339547063704
+    },
+    {
+      "cell": "N-4-5-3-5R.CNG",
+      "branch": 484,
+      "fixed_completions": 3,
+      "straight_um": 4.988423134992878,
+      "learned_um": 5.017548505049593,
+      "fixed_um": 5.61112602003157
+    },
+    {
+      "cell": "N-4-5-3-5R.CNG",
+      "branch": 102,
+      "fixed_completions": 3,
+      "straight_um": 3.4633220248506755,
+      "learned_um": 4.000046479987362,
+      "fixed_um": 3.2364760085083413
+    },
+    {
+      "cell": "N-4-5-3-5R.CNG",
+      "branch": 579,
+      "fixed_completions": 3,
+      "straight_um": 0.36196609997188617,
+      "learned_um": 2.3679901294336467,
+      "fixed_um": 1.7758267464759383
+    },
+    {
+      "cell": "N-5-1-3-3-L.CNG",
+      "branch": 615,
+      "fixed_completions": 3,
+      "straight_um": 12.118149212788223,
+      "learned_um": 11.189822760743313,
+      "fixed_um": 11.006220067600228
+    },
+    {
+      "cell": "N-5-1-3-3-L.CNG",
+      "branch": 287,
+      "fixed_completions": 3,
+      "straight_um": 6.221661095439975,
+      "learned_um": 5.9625330265107035,
+      "fixed_um": 5.652976600793139
+    },
+    {
+      "cell": "N-5-1-3-3-L.CNG",
+      "branch": 69,
+      "fixed_completions": 3,
+      "straight_um": 3.6921984213462964,
+      "learned_um": 4.1338890209456824,
+      "fixed_um": 4.693863830530139
+    },
+    {
+      "cell": "N-5-1-3-3-L.CNG",
+      "branch": 680,
+      "fixed_completions": 3,
+      "straight_um": 3.281531997352647,
+      "learned_um": 3.5198890442849793,
+      "fixed_um": 3.2796722374502205
+    },
+    {
+      "cell": "N-5-5-3-5R.CNG",
+      "branch": 269,
+      "fixed_completions": 3,
+      "straight_um": 4.998077918380713,
+      "learned_um": 5.163690817540432,
+      "fixed_um": 4.219729202032056
+    },
+    {
+      "cell": "N-5-5-3-5R.CNG",
+      "branch": 486,
+      "fixed_completions": 3,
+      "straight_um": 1.3401572698638398,
+      "learned_um": 1.6004850230748215,
+      "fixed_um": 2.3283226434236752
+    },
+    {
+      "cell": "N-5-5-3-5R.CNG",
+      "branch": 464,
+      "fixed_completions": 3,
+      "straight_um": 6.547122048827976,
+      "learned_um": 5.611865834530683,
+      "fixed_um": 6.819016096928883
+    },
+    {
+      "cell": "N-5-5-3-5R.CNG",
+      "branch": 275,
+      "fixed_completions": 3,
+      "straight_um": 5.0489514172869985,
+      "learned_um": 4.702503875103991,
+      "fixed_um": 5.130900012043881
+    },
+    {
+      "cell": "N-6-5-3-5L.CNG",
+      "branch": 208,
+      "fixed_completions": 3,
+      "straight_um": 4.01620349691698,
+      "learned_um": 4.375361356123209,
+      "fixed_um": 4.478765040070374
+    },
+    {
+      "cell": "N-6-5-3-5L.CNG",
+      "branch": 529,
+      "fixed_completions": 3,
+      "straight_um": 4.434130934668495,
+      "learned_um": 4.531464982337238,
+      "fixed_um": 3.8396394125601154
+    },
+    {
+      "cell": "N-6-5-3-5L.CNG",
+      "branch": 34,
+      "fixed_completions": 3,
+      "straight_um": 9.272627555018772,
+      "learned_um": 8.755550800593799,
+      "fixed_um": 8.015910078719134
+    },
+    {
+      "cell": "N-6-5-3-5L.CNG",
+      "branch": 670,
+      "fixed_completions": 3,
+      "straight_um": 7.377086347714279,
+      "learned_um": 7.078060910395598,
+      "fixed_um": 7.501418590119372
+    },
+    {
+      "cell": "N-7-1-3-3-L.CNG",
+      "branch": 707,
+      "fixed_completions": 3,
+      "straight_um": 0.9626637244835864,
+      "learned_um": 1.765389472940751,
+      "fixed_um": 2.093065040861657
+    },
+    {
+      "cell": "N-7-1-3-3-L.CNG",
+      "branch": 503,
+      "fixed_completions": 3,
+      "straight_um": 2.390616916661361,
+      "learned_um": 1.9531056666079052,
+      "fixed_um": 2.5743279374212853
+    },
+    {
+      "cell": "N-7-1-3-3-L.CNG",
+      "branch": 741,
+      "fixed_completions": 3,
+      "straight_um": 4.356719042767265,
+      "learned_um": 4.510890859181416,
+      "fixed_um": 3.8655124646210997
+    },
+    {
+      "cell": "N-7-1-3-3-L.CNG",
+      "branch": 609,
+      "fixed_completions": 3,
+      "straight_um": 1.4622591573095034,
+      "learned_um": 1.95184796134772,
+      "fixed_um": 2.1318647001983737
+    },
+    {
+      "cell": "N-7-5-3-5L.CNG",
+      "branch": 177,
+      "fixed_completions": 3,
+      "straight_um": 2.4847329867221184,
+      "learned_um": 3.0341374563642827,
+      "fixed_um": 1.9387553456280966
+    },
+    {
+      "cell": "N-7-5-3-5L.CNG",
+      "branch": 320,
+      "fixed_completions": 3,
+      "straight_um": 13.547499665983828,
+      "learned_um": 12.394700746307802,
+      "fixed_um": 13.241260754635208
+    },
+    {
+      "cell": "N-7-5-3-5L.CNG",
+      "branch": 447,
+      "fixed_completions": 3,
+      "straight_um": 1.930256879726456,
+      "learned_um": 2.917889736845189,
+      "fixed_um": 2.3208731222931123
+    },
+    {
+      "cell": "N-7-5-3-5L.CNG",
+      "branch": 414,
+      "fixed_completions": 3,
+      "straight_um": 1.4296867754341214,
+      "learned_um": 2.34759078799475,
+      "fixed_um": 1.7390277706821626
+    },
+    {
+      "cell": "N-8-5-3-5L.CNG",
+      "branch": 750,
+      "fixed_completions": 3,
+      "straight_um": 5.6502115872854155,
+      "learned_um": 5.502547058573468,
+      "fixed_um": 6.045497815594479
+    },
+    {
+      "cell": "N-8-5-3-5L.CNG",
+      "branch": 192,
+      "fixed_completions": 3,
+      "straight_um": 6.347335377736457,
+      "learned_um": 5.917658497940355,
+      "fixed_um": 7.417965692515994
+    },
+    {
+      "cell": "N-8-5-3-5L.CNG",
+      "branch": 793,
+      "fixed_completions": 3,
+      "straight_um": 4.4814574220679315,
+      "learned_um": 4.682573713094798,
+      "fixed_um": 4.413270614905374
+    },
+    {
+      "cell": "N-8-5-3-5L.CNG",
+      "branch": 609,
+      "fixed_completions": 3,
+      "straight_um": 11.896967510486267,
+      "learned_um": 11.138913007842582,
+      "fixed_um": 11.31320249167059
+    },
+    {
+      "cell": "N-9-1-3-3-L.CNG",
+      "branch": 747,
+      "fixed_completions": 3,
+      "straight_um": 5.7183474588779,
+      "learned_um": 5.392264713294009,
+      "fixed_um": 4.780211237695247
+    },
+    {
+      "cell": "N-9-1-3-3-L.CNG",
+      "branch": 67,
+      "fixed_completions": 3,
+      "straight_um": 3.767771533994563,
+      "learned_um": 4.132941930640427,
+      "fixed_um": 4.4349203991798785
+    },
+    {
+      "cell": "N-9-1-3-3-L.CNG",
+      "branch": 537,
+      "fixed_completions": 3,
+      "straight_um": 3.8951062361893243,
+      "learned_um": 3.856196955479245,
+      "fixed_um": 4.4000361980000395
+    },
+    {
+      "cell": "N-9-1-3-3-L.CNG",
+      "branch": 663,
+      "fixed_completions": 3,
+      "straight_um": 14.746743250795102,
+      "learned_um": 13.521221446686011,
+      "fixed_um": 14.884326609393302
+    }
+  ],
+  "growth_results_sha256": "6893fa30abf6a90f89d1ecbf6f5c8bb62a03ce0c801fff59132876058cdaf27b",
+  "sampling_code_sha256": "f58badf1c13f30f08e8763f9afd56edccaa320fb5315000a3fdb18de897e407d",
+  "tip_protocol_sha256": "fc13ac6ed413ad62007f4fe566316b37742558e73357e4f29f93f55fe0a0ded1",
+  "protocol": "morphology-pilots-v1",
+  "reference_revision": "2fce9561ed0410ad089f55697a17e97ace961cab",
+  "code_sha256": {
+    "experiments/common.py": "92f160f49a678fb2b5e95281459ba26e9e2b02290b3f4bdd4d3d2e034c3d02f4",
+    "experiments/tip_location.py": "6dca212220bf4f80a15091137cf175bb44ca38d4958324f4a505d52e98c9f409",
+    "remod/model.py": "7f67233f76003e0e9bec558fd97c68187d2b1c109b4fa34402d6a8856e449076",
+    "remod/metrics.py": "60ead24aee7c5076041bcb59526b2db049b3ed33f4da0f97d9fc2dcf69fc71da",
+    "remod/transforms.py": "9b626dbe5f981e4a0fb8548a852cc8abba89a43621c2fc8c0284ed7d64c9ad89",
+    "study_runner.py": "ddaf67923660b6b3c4b2b8b7aabe2e7817f6cce396de1840b1673d33a3a44907",
+    "remod_engine.py": "870c33ad29d49fba61f848caa1c6e4661024578f03346b2fc685228548c09c9b",
+    "remodeling_actions.py": "bc531915f2b077ae5af803b583f4458f4aa6980bc6bd77a686589b31b850ba94",
+    "swc_parser.py": "23431a59b9954798f99e86dc8c4d9ac2d5c2c3e631f1a01f27545eace5514019",
+    "core_utils.py": "a7e0b93837819762df9025e068e67c89e40d4674001590bfb897f0638ce389ce",
+    "length_distribution.txt": "4aa67a64a4704d7a48e4e2f06a254282db139b069697b911a7d0d4d6d5716dfa"
+  },
+  "protocol_sha256": "c64090d530f5d16e770eb06b64506edfb667181c76fb366cccf236fe4557e403",
+  "python": "3.12.15"
+}
