@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install Python dependencies
-        run: python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
+        run: 'python -m pip install --require-hashes --only-binary=:all: -r requirements.lock'
       - name: Python tests
         run: python -m unittest discover -v
       - name: JavaScript tests
